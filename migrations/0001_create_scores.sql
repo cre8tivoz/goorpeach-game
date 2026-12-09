@@ -1,4 +1,4 @@
--- Global high-score table for GoorPeach Apocalypse.
+-- Global high-score table for DoorPeach Apocalypse.
 -- Single board: ranked on score DESC. No accounts — 3-letter arcade initials.
 CREATE TABLE IF NOT EXISTS scores (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,

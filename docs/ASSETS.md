@@ -1,6 +1,19 @@
-# Assets — GoorPeach Apocalypse
+# Assets — DoorPeach Apocalypse
 
-*Complete list of art and sound. Two production paths per asset: generate or source.*
+*Target list of art and sound, plus the current asset state. Two production paths per asset: generate or source.*
+
+## Current state
+
+- **Sprites:** 25 generated PNGs and animation sheets live in
+  `public/sprites/generated/`. They load through `SPRITE_PATHS` and
+  `SPRITE_SHEETS` in `src/config.ts`.
+- **Road:** drawn procedurally in `DriveScene`. No road tileset is in use.
+- **Audio:** placeholder freesound and Pixabay files live in `public/audio/`.
+  Several SFX reuse the same trimmed crash clip. See `public/audio/README.md`.
+- **Not in the repo:** the Path B public sprite packs below. They are optional
+  sources, not current files.
+- **Remaining art work:** a cohesion pass across the generated sprites. See
+  `docs/ROADMAP.md`.
 
 -----
 
@@ -75,7 +88,7 @@ Filter by “Free” and check the licence per pack. CC0 / public domain is clea
 
 ### Recommended Public Sources (Path B) — documented repos with free commercial use
 
-These packs/repos are known, well-documented, and allow free (mostly CC0) use in commercial games. They can cover ~40-50% of the list above as bases that you recolour, pixelate to chunky low-res GTA1 style, slice into the exact frame counts/sizes in the sprite table, and brand-paint (GoorPeach hazard orange, ChewSnog bile green, GorgeRush magenta). Always check the exact licence on the page before use and add the source to `CREDITS.md`.
+These packs/repos are known, well-documented, and allow free (mostly CC0) use in commercial games. They can cover ~40-50% of the list above as bases that you recolour, pixelate to chunky low-res GTA1 style, slice into the exact frame counts/sizes in the sprite table, and brand-paint (GoorPeach hazard orange, ChewSnog bile green, GorgeRush magenta). None of these packs are in the current repository; they are optional reference sources. Always check the exact licence on the page before use and add the source to `CREDITS.md`.
 
 Prioritise in the same order as the production list (so DriveScene can get real assets soon).
 
@@ -153,14 +166,14 @@ Use the exact Midjourney/Sora/DALL-E prompt template in the "Path A — Generate
 |Courier crash      |freesound “comedic crash”      |<1s            |Cartoony, not painful                   |
 |Engine rev         |freesound “car engine v6”      |<2s            |Plays on level start                    |
 |Tiguan diesel start|freesound “diesel engine start”|<2s            |Plays on boss Phase 2 entry             |
-|Tram approach bell |freesound “tram bell ding ding”|1.5s           |Telegraph warning, pans from impact side|
+|Tram approach bell |freesound “tram bell ding ding”|1.5s           |Telegraph warning; rings across the window|
 |Tram impact        |freesound “metal crash heavy”  |1s             |Plays once on instant-death collision   |
 |Heart lost         |freesound “low thud”           |<0.5s          |Muted, regretful                        |
 |Power-up pickup    |freesound “pickup chime”       |<0.5s          |Cheerful but brief                      |
 |Victory sting      |freesound “victory fanfare”    |2–3s           |Synth, not orchestral                   |
 |Game over sting    |freesound “defeat sad trombone”|2–3s           |Lean into the joke                      |
 
-All Pixabay and freesound CC0 audio is free for commercial use, no attribution required. List sources in a `CREDITS.md` anyway — good practice.
+The current build uses placeholder freesound files. The table above is the target list; see `public/audio/README.md` for the current map and reuse. Check the licence for each file and record it in `CREDITS.md`.
 
 -----
 
@@ -173,26 +186,15 @@ Two Google Fonts. Load via `<link>` in `index.html`.
 
 -----
 
-## Asset production order (parallel to code)
+## Asset production order
 
-Don’t wait for art to start coding. Use coloured rectangles as placeholders while we build mechanics. Drop in real sprites in the polish pass.
+Most of the sprite list is now generated and wired in. The remaining order is:
 
-**Sourcing tip:** Start with the public Path B packs below for roads + generic vehicle bases (Kenney Urban + marcusvh cars + chasers road tiles + styloo scooter). These unblock DriveScene + first courier waves quickly. Generate the rest (Path A) in parallel.
+1. Cohesion pass on the generated sprites: one palette, one outline weight, one lighting angle
+1. Original audio: per-suburb tracks, distinct one-shots, dynamic music near trams and the boss
+1. Any missing animation states found in a browser playtest
 
-Suggested order:
-
-1. Player Commodore (clean) — needed for DriveScene (hardest unique — generate or heavily adapt a sedan base)
-1. Three courier base sprites — needed for first wave testing (source generic + brand recolour)
-1. Ozempic pen projectile — needed for firing mechanic
-1. Power-up sprites (all four)
-1. Road tile set — replaces flat-colour scrolling background (strong public source candidate)
-1. Food bags
-1. HUD icons (heart, ammo, level timer)
-1. Damage state Commodore variants
-1. Suburb landmarks (easter eggs)
-1. The Nerd + Tiguan + boss arena backdrop
-
-Sound can wait until mechanics are locked. Bad timing on placeholder sound is worse than no sound.
+There is no road tileset in the current build. The road is drawn procedurally.
 
 -----
 

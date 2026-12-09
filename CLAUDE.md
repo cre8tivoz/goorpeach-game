@@ -1,6 +1,10 @@
-# Claude Code — Build Rules for GoorPeach Apocalypse
+# Claude Code — Build Rules for DoorPeach Apocalypse
 
 *Read this every session. Then read `docs/BRIEF.md` for what the game is.*
+
+**Name:** the game title is **DoorPeach Apocalypse**. **GoorPeach** is the
+scooter courier brand inside the game. Do not use “GoorPeach Apocalypse” as the
+title.
 
 -----
 
@@ -14,28 +18,39 @@ A single-page browser game. Static HTML / JS. Built with Phaser 3 + TypeScript +
 
 ## Build status — current state & next steps
 
-*Living section. Last updated 2026-06-08. Everything below is on `main`, typechecks + builds clean, but is **not yet playtested in a browser**.*
+*Living section. Last updated 2026-12-09. The base game is implemented end to end in code. This section records code state only; it does not record playtest or balance results, so verify gameplay in a browser after changes.*
 
 **Implemented:**
-- Boot → Preload (real progress bar) → Menu (audio unlock on Start)
-- Full driving campaign — Richmond, Fitzroy, Collingwood, Approaching Kew (`data/levels.ts`): couriers (brand subclasses + per-brand `COURIER` config), trams + flashing telegraph, four power-ups, HUD, procedural scrolling road
-- Mobile-first touch (`ui/TouchControls.ts`) merged with keyboard; entities are input-agnostic (rule 5)
+- Boot → Preload (real progress bar) → Menu (audio unlock on Start). Menu links to Level Select, High Scores, Settings and Credits
+- Full driving campaign — Richmond, Fitzroy, Collingwood, Approaching Kew (`data/levels.ts`): couriers (brand subclasses + per-brand `COURIER` config), trams + flashing telegraph, four power-ups, HUD, damage states, score and a procedural scrolling road
+- Mobile-first touch (`ui/TouchControls.ts`) merged with keyboard; entities are input-agnostic (rule 5). Portrait (270×480) and landscape (480×270) layouts via `systems/Layout.ts`
 - Run flow — score carried across levels, progressive unlocks (`Persistence`), level→level→boss progression, GameOver (restart / submit score)
 - BossScene (Kew) — two phases (feeding frenzy + Tiguan escape), all tuning in the `BOSS` config block
-- VictoryScene + ScoreboardScene — global Top-20 with 3-letter arcade initials entry, submitting to the D1 leaderboard online with a localStorage fallback offline
+- VictoryScene + ScoreboardScene — global Top-20 with 3-letter arcade initials, submitting to the D1 leaderboard online with a localStorage fallback offline
 - LevelSelectScene — padlocks on locked suburbs
+- SettingsScene — music and sound volume, CRT scanlines, reduced motion, touch steer sensitivity and touch input mode; persists via `Persistence`
+- CreditsScene — condensed asset attribution
+- PauseOverlay (`ui/PauseOverlay.ts`) — Resume / Restart / Quit / Mute on P or Escape in DriveScene and BossScene
+- CRT post-FX — WebGL curved-tube pipeline (`ui/CrtPipeline.ts`) with a flat scanline fallback (`ui/CrtOverlay.ts`); toggle in Settings
+- Accessibility — screen-reader announcements (`systems/A11y.ts`) and keyboard shortcuts on menu actions
+- PWA manifest and icons, social preview meta tags, security headers
 - Global high-score backend — Cloudflare D1 + `/api/scores` Pages Function
+- `scripts/playtest.mjs` — Playwright smoke test for menu → drive → pause → Level Select, Settings, High Scores and Credits
 
-**Assets:** Path B (CC0) placeholders sourced — Kenney road tiles, marcusvh top-down pixel cars, OpenGameArt vehicles, freesound audio (see `CREDITS.md`). Still need recolour/resize/animation to the brand palette; bespoke art (Path A: Nerd, Tiguan, W-class tram, Commodore damage states, landmarks) not yet generated.
+**Assets:** generated pixel-art sprites and animation sheets live in `public/sprites/generated`. Audio samples live in `public/audio`; several sound effects still reuse the same trimmed clip. Full attribution is in `CREDITS.md`.
 
-**Next steps (priority order):**
-1. **Playtest + tune.** Nothing has been verified in-browser. Highest-risk: boss balance (`BOSS`) and touch feel (`TOUCH`).
-2. **Settings — DECISION PENDING.** The working pattern calls for a Settings screen, but the locked folder structure has no `SettingsScene`. Decide: add `SettingsScene` (deliberate structure addition) vs fold into `ui/PauseOverlay.ts`. Covers volume, mute, CRT toggle, reduced motion, touch sensitivity; persist via a `Persistence` settings getter/setter (still a TODO).
-3. **PauseOverlay** (`ui/PauseOverlay.ts` is still a stub) — in-game Resume / Restart / Quit / Mute on the P key.
-4. **Polish pass** — damage states, CRT scanline overlay (default on, reduced-motion aware), screen shake, particles, easter eggs, and integrating/recolouring real sprites + animations over the placeholder rectangles.
-5. **Menu wiring** — view the scoreboard from the menu; Credits screen.
+**Optional polish:** `docs/ROADMAP.md` is the backlog. The highest-value items are:
+- Audio — a bespoke track per suburb, distinct one-shots, and dynamic music near a tram or the boss
+- Game feel — hit-stop, scene transitions, score pop-ups, combos and near-miss rewards
+- Share and depth — a shareable score card, a daily challenge and unlockables
+- Art cohesion — one palette and outline weight across every sprite
 
-**Known shortcuts to revisit:** Nerd/Tiguan are rectangle/vehicle-sprite proxies; player/courier/pen use placeholder car sprites; the road is procedural (no tileset art yet).
+No item in that file is committed work.
+
+**Known shortcuts to revisit:**
+- The road is procedural; no tileset art is in use
+- Some animation sheets are composed programmatically from generated bases
+- The scoreboard has no rate limiting (accepted trade-off for a casual game; see `docs/SCOREBOARD.md`)
 
 -----
 
@@ -47,34 +62,19 @@ A single-page browser game. Static HTML / JS. Built with Phaser 3 + TypeScript +
 - **localStorage** for local persistence (settings, unlocked levels, volume, offline scoreboard fallback)
 - **Cloudflare Pages** for hosting, **Cloudflare D1** for the global high-score board only (see `docs/SCOREBOARD.md`)
 - **No frameworks.** No React, Vue, Svelte. No state libraries. Phaser scenes ARE the state.
-- **No CSS frameworks.** Inline styles on the canvas wrapper and pause overlay only. Phaser draws everything else.
+- **No CSS frameworks.** Inline styles on the canvas wrapper only. Phaser draws everything else.
 
 -----
 
 ## Visual rendering (locked)
 
-This is a late-1990s top-down driving game. Reference: GTA 1 (1997). Configure Phaser accordingly:
+This is a late-1990s top-down driving game. Reference: GTA 1 (1997).
 
-```ts
-// in main.ts game config
-{
-  type: Phaser.AUTO,
-  pixelArt: true,
-  roundPixels: true,
-  antialias: false,
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 480,
-    height: 270,
-  },
-  // ... rest of config
-}
-```
+`main.ts` configures Phaser with `type: Phaser.AUTO`, `pixelArt: true`, `roundPixels: true`, `antialias: false`, and `scale.mode: Phaser.Scale.FIT` with `autoCenter: Phaser.Scale.CENTER_BOTH`. The internal resolution is 480×270 in landscape or 270×480 in portrait; `systems/Layout.ts` selects the active band and restarts the foreground scene on resize so coordinates match. FIT-scale it to the viewport. Chunky pixels are the look — do not “fix” them.
 
-Internal resolution 480×270 scaled to viewport. Chunky pixels are the look — do not “fix” them. All colour values are tokens defined in `config.ts` from the palette in `docs/BRIEF.md`. No hardcoded hex values in scenes or entities.
+All colour values are tokens defined in `config.ts` from the palette in `docs/BRIEF.md`. No hardcoded hex values in scenes or entities.
 
-Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% opacity over the game layer. Toggleable in Settings, default on.
+The CRT overlay lives in `ui/CrtOverlay.ts`. On WebGL it applies the `ui/CrtPipeline.ts` post-FX (barrel curvature, scanlines, RGB split, vignette). On Canvas it draws flat scanline Graphics. It is on by default and is toggled in Settings. With reduced motion on, the WebGL pass keeps scanlines and vignette but drops curvature and RGB split. Screen shake, particles, exhaust and confetti are disabled under reduced motion.
 
 -----
 
@@ -88,15 +88,25 @@ Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% 
 ├── package.json
 ├── wrangler.toml        # Cloudflare Pages + D1 binding (scoreboard only)
 ├── CLAUDE.md
+├── README.md
+├── CREDITS.md
 ├── functions/
 │   └── api/
 │       └── scores.ts    # Pages Function: GET/POST global high scores (D1)
 ├── migrations/
 │   └── 0001_create_scores.sql
+├── scripts/
+│   ├── playtest.mjs
+│   ├── make-icons.mjs
+│   └── clean-sprite-matte.mjs
 ├── public/
-│   ├── sprites/         # PNG sprite sheets
-│   ├── audio/           # mp3 / ogg
-│   └── fonts/
+│   ├── _headers
+│   ├── manifest.webmanifest
+│   ├── sprites/
+│   │   └── generated/   # generated pixel-art PNGs + animation sheets
+│   ├── audio/
+│   ├── fonts/
+│   └── icons/
 ├── src/
 │   ├── main.ts          # Phaser game init only
 │   ├── config.ts        # ALL game constants (speeds, HP, spawn rates, colours, paths)
@@ -106,6 +116,8 @@ Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% 
 │   │   ├── PreloadScene.ts
 │   │   ├── MenuScene.ts
 │   │   ├── LevelSelectScene.ts
+│   │   ├── SettingsScene.ts
+│   │   ├── CreditsScene.ts
 │   │   ├── DriveScene.ts        # parameterised by level id
 │   │   ├── BossScene.ts
 │   │   ├── GameOverScene.ts
@@ -124,19 +136,26 @@ Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% 
 │   ├── ui/
 │   │   ├── HUD.ts
 │   │   ├── TouchControls.ts
-│   │   └── PauseOverlay.ts
+│   │   ├── PauseOverlay.ts
+│   │   ├── CrtOverlay.ts
+│   │   └── CrtPipeline.ts
 │   ├── data/
 │   │   └── levels.ts            # level config: length, courier waves, powerup spawns
 │   └── systems/
 │       ├── Persistence.ts       # localStorage wrapper
 │       ├── Audio.ts             # central audio manager
 │       ├── Score.ts             # run-score tally (config-driven)
-│       └── Scoreboard.ts        # high-score API client (+ offline fallback)
+│       ├── Scoreboard.ts        # high-score API client (+ offline fallback)
+│       ├── Layout.ts            # portrait / landscape game dimensions
+│       ├── A11y.ts              # screen-reader announcements
+│       ├── Particles.ts         # courier and tram bursts
+│       └── ScreenShake.ts       # hit feedback
 └── docs/
     ├── BRIEF.md
     ├── SETUP.md
     ├── ASSETS.md
-    └── SCOREBOARD.md
+    ├── SCOREBOARD.md
+    └── ROADMAP.md
 ```
 
 -----
@@ -151,9 +170,10 @@ Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% 
 1. **Touch controls live in `ui/TouchControls.ts` only.** Keyboard handlers go in the relevant scene. Touch overlay is a single component that emits the same events keyboard does — scenes don’t know which input fired.
 1. **Sprite paths are constants in `config.ts`.** Never type a file path string in a scene or entity.
 1. **One scene per file.** No multi-scene files.
-1. **Mobile-first.** Test at 390×844 portrait (must show rotate prompt) and 844×390 landscape (must be fully playable). Desktop is a happy bonus.
+1. **Mobile-first.** Test at 390×844 portrait (fully playable) and 844×390 landscape (fully playable). Desktop is a happy bonus.
 1. **Player-favouring collision boxes.** Slightly forgiving on player hitbox, slightly generous on courier hitbox when player shoots.
 1. **Predictable spawn patterns over RNG.** Same level → same wave sequence. Players should be able to learn it.
+1. **Accessibility goes through `systems/A11y.ts`.** Use `announce()` for screen-reader status changes. Menu actions also need keyboard shortcuts, and the shortcut must show on the button label.
 
 -----
 
@@ -181,16 +201,19 @@ Subtle CRT scanline overlay rendered as a Phaser RenderTexture or shader at 20% 
 
 ## Audio gotcha — read this
 
-Browsers block audio until first user interaction. The MenuScene’s Start button is the unlock point. `systems/Audio.ts` must use `Phaser.Sound.WebAudioSoundManager` and call `context.resume()` on that first click. Verify by testing on Safari iOS — that’s the strictest browser for this.
+Browsers block audio until first user interaction. The MenuScene’s Start button is the primary unlock point. LevelSelectScene also unlocks audio if the player arrives without pressing Start. `systems/Audio.ts` must use the WebAudio sound manager and call `context.resume()` on that gesture. Verify by testing on Safari iOS — that’s the strictest browser for this.
 
 -----
 
 ## Build & deploy
 
 ```
-npm run dev      # local dev at localhost:5173
-npm run build    # outputs /dist
-npm run preview  # preview the built dist locally
+npm run dev              # local dev at localhost:5173
+npm run typecheck        # type-check the site and the Pages Function
+npm run build            # type-check, then output /dist
+npm run preview          # preview the built dist locally
+npm run dev:full         # build + serve site and Functions on localhost:8788
+npm run db:migrate:local # create the local D1 table (once)
 ```
 
 Cloudflare Pages auto-deploys from `main` branch.
@@ -198,30 +221,12 @@ Cloudflare Pages auto-deploys from `main` branch.
 - Build command: `npm run build`
 - Output directory: `dist`
 - Framework preset: Vite
+- D1: bind the database as `DB` to the Pages project (see `docs/SCOREBOARD.md`)
 
 -----
 
 ## Working pattern
 
-Build **one scene at a time** to playable state, then move on. Do not scaffold the whole game in one prompt — output quality drops sharply. Suggested order:
+Build **one scene at a time** to playable state, then move on. Do not scaffold several scenes in one prompt — output quality drops sharply.
 
-1. BootScene + PreloadScene (asset loading with progress bar)
-1. MenuScene (with working audio unlock)
-1. DriveScene — level 1 (Richmond) only, no couriers
-1. PlayerCar entity (steering, brake, damage states)
-1. OzempicPen projectile + firing
-1. Courier base class + ScooterCourier
-1. EbikeCourier + PushbikeCourier
-1. Tram + TramWarning (telegraph, instant-death collision, fixed spawn from data/levels.ts)
-1. PowerUps (all four)
-1. HUD (lives, ammo, level timer)
-1. TouchControls overlay
-1. GameOverScene
-1. Remaining levels (Fitzroy → Approach Kew)
-1. BossScene Phase 1
-1. BossScene Phase 2 (Tiguan escape)
-1. VictoryScene
-1. Settings screen + Level Select
-1. Polish pass: damage states, easter eggs, screen shake, particle effects, CRT scanline shader
-
-Verify in browser between each step. Don’t stack three steps in one prompt.
+The original build order is now implemented: Boot/Preload, Menu, DriveScene, PlayerCar, Ozempic pens, courier subclasses, trams and warnings, power-ups, HUD, touch controls, GameOver, remaining levels, boss phases, Victory, Settings and Level Select, then the polish pass. For new work, still make one focused change, then verify it in the browser.

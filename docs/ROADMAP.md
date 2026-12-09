@@ -8,9 +8,9 @@ options, ordered by how much each moves the "is this high end?" needle.*
 no backend beyond the single `/api/scores` Function, no frameworks, no analytics.
 Everything below fits within that.*
 
-Last updated: 2026-06-10. Status of the base game: campaign, boss, scoreboard,
-mobile touch, CRT post-FX, perf pass and installable PWA all shipped and live at
-https://doorpeach-apocolypse.pages.dev.
+Last updated: 2026-12-09. Status of the base game: campaign, boss, scoreboard,
+mobile touch, CRT post-FX, perf pass and installable PWA are implemented and live
+at https://doorpeach-apocolypse.pages.dev. The docs now match the current code.
 
 ---
 
@@ -68,8 +68,9 @@ meaning:
 
 - **Shareable score card**: on game-over, render a branded PNG ("I drove to Kew
   with 18,750 — beat that") via canvas to download / share.
-- **Social preview**: Open Graph / Twitter meta + that card as the link preview,
-  so the URL looks designed when pasted into a group chat.
+- **Social preview**: The Open Graph and Twitter meta tags already exist; the
+  branded card is the missing part. Use it as the link preview so the URL looks
+  designed when pasted into a group chat.
 - **Lean into the writing**: between-level vignettes, dry radio chatter, more of
   The Nerd's personality. Voice is free and makes it memorable.
 

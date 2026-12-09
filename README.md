@@ -5,8 +5,8 @@ Richmond to Kew through delivery-rider-infested streets, Ozempic-shoot the
 couriers, dodge rogue W-class trams, and stop the nerd before he escapes in his
 VW Tiguan. Late-1990s, GTA-1-style top-down look.
 
-A single-page browser game — static HTML/JS, no backend, no accounts, no
-tracking.
+A single-page browser game: static HTML/JS, plus one small Cloudflare Pages
+Function and D1 table for the global high-score board. No accounts, no tracking.
 
 ## Stack
 
@@ -16,51 +16,78 @@ tracking.
 - **Cloudflare Pages** for static hosting, **Cloudflare D1** for the global
   high-score board only (`/api/scores` Pages Function — see `docs/SCOREBOARD.md`)
 
-Built mobile-first and for touch, landscape-locked, with WCAG 2.1 base
-accessibility. See `CLAUDE.md` for the non-negotiable build rules and
-`docs/BRIEF.md` for the full game design.
+Built mobile-first and for touch, in portrait or landscape, with WCAG 2.1 base
+accessibility. `CLAUDE.md` has the non-negotiable build rules and
+`docs/BRIEF.md` has the full game design.
 
-Asset sourcing (public Path B + generated Path A) is documented in `docs/ASSETS.md` (with specific repo links) and `CREDITS.md`. Start with the recommended public packs for roads + vehicle bases to unblock DriveScene.
+Sprites are generated pixel art in `public/sprites/generated`. Audio sources and
+licences are logged in `CREDITS.md`.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # local dev at localhost:5173
-npm run build    # type-checks, then outputs /dist
+npm run build    # type-checks (site + Functions), then outputs /dist
 npm run preview  # preview the built dist locally
 ```
 
-## Current state — first milestone complete
+For the real scoreboard API and local D1, run `npm run db:migrate:local` once,
+then `npm run dev:full` (builds and serves on localhost:8788). See
+`docs/SCOREBOARD.md`.
 
-**BootScene + PreloadScene + MenuScene (with working audio unlock) are playable.**
+## Current state
 
-- Loading screen shows a real progress bar driven against the queued asset count (5 items for the menu phase: menuLoop + 2 SFX + 2 placeholder sprite refs).
-- Menu has chunky Bungee title, minimal Melbourne skyline silhouette, four large buttons, and a mute toggle.
-- **START is the audio unlock gesture** (critical CLAUDE.md gotcha). It resumes the WebAudio context, starts the menu loop, stores the Audio manager on the registry, then transitions to the DriveScene placeholder.
-- The DriveScene currently contains only a level header + "next steps" text so the full load → menu → START flow is visibly testable (music continues). Real DriveScene (PlayerCar, scrolling, level data from data/levels.ts, no couriers) is the immediate next piece of work.
+The full game is implemented in code:
 
-The rest of the game (couriers, trams, power-ups, full levels, boss, HUD, touch, Victory, etc.) remains at the original clean stubs. Scoreboard backend + client is already fully wired (see docs/SCOREBOARD.md).
+- Boot → Preload (real progress bar) → Menu. Start unlocks audio.
+- Four driving levels (Richmond, Fitzroy, Collingwood, Approaching Kew) and the
+  two-phase Kew boss arena.
+- Couriers, trams with warning lights, four power-ups, HUD, score carry-over,
+  damage states, progress unlocks and level select.
+- Settings (music and sound volume, CRT scanlines, reduced motion, touch
+  sensitivity and touch input mode) and Credits screens.
+- Pause overlay with Resume, Restart, Quit and Mute.
+- Game Over, Victory and the global Top-20 scoreboard with 3-letter initials.
+- Keyboard and touch controls, portrait and landscape layouts, CRT post-FX with
+  reduced-motion support, screen shake, particles, and an installable PWA
+  manifest.
 
-### Next step (per CLAUDE.md working pattern)
+The game is complete for the scope in `docs/BRIEF.md`. Optional polish and
+"high end" ideas are listed in `docs/ROADMAP.md`. Placeholder audio is the
+largest remaining gap: several sound effects reuse the same trimmed crash clip,
+and `drivingLoopB` is loaded but unused (see `AUDIO_PATHS` in `src/config.ts`).
 
-1. DriveScene — level 1 (Richmond) only + PlayerCar entity (steering, brake, damage states). No couriers yet.
-2. Then OzempicPen, Courier base + first subclass, etc.
+## Verify
 
-Verify in the browser after each increment. `npm run dev` then open localhost:5173 (landscape recommended). Click START on a fresh tab or iOS Safari to test the audio unlock path. Press P on the placeholder drive screen to loop back to the menu.
+Run the game in a browser with `npm run dev`. The headless smoke test covers the
+menu, drive, pause, Level Select, Settings, High Scores and Credits screens:
+
+```bash
+node scripts/playtest.mjs   # dev server must be running on localhost:5173
+```
 
 ## Repository layout
 
 - `CLAUDE.md` — build rules (read every session).
 - `docs/BRIEF.md` — game design, palette, levels, copy.
+- `docs/ROADMAP.md` — optional polish backlog.
 - `docs/ASSETS.md` — sprite/sound/font production guide and licensing.
 - `docs/SETUP.md` — environment setup and deployment.
-- `src/` — game source (scenes, entities, ui, data, systems) + `config.ts`
-  (all constants) and `types.ts` (shared types).
-- `functions/` — Cloudflare Pages Functions (`/api/scores` high-score endpoint).
-- `migrations/` — D1 SQL migrations for the scoreboard.
-- `public/` — static assets (sprites, audio, fonts).
 - `docs/SCOREBOARD.md` — scoreboard architecture, API, and one-time D1 setup.
+- `src/config.ts` — all game constants (speeds, HP, spawn rates, colours, paths).
+- `src/scenes/` — Boot, Preload, Menu, Level Select, Settings, Credits, Drive,
+  Boss, Game Over, Victory and Scoreboard.
+- `src/entities/` — player car, courier subclasses, trams and warnings, Ozempic
+  pen, power-ups.
+- `src/ui/` — HUD, touch controls, pause overlay, CRT overlay and WebGL pipeline.
+- `src/systems/` — persistence, audio, score, scoreboard, layout, accessibility,
+  particles and screen shake.
+- `src/data/levels.ts` — level config: length, courier waves, power-up spawns.
+- `functions/api/scores.ts` — the only Pages Function (`/api/scores`).
+- `migrations/` — D1 SQL migrations for the scoreboard.
+- `scripts/playtest.mjs` — Playwright smoke test for the main screens.
+- `public/` — sprites, audio, fonts, icons, manifest, headers.
 - `CREDITS.md` — asset attribution log.
 
 ## Australian English

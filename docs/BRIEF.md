@@ -1,6 +1,7 @@
-# GoorPeach Apocalypse — Game Brief
+# DoorPeach Apocalypse — Game Brief
 
-*Working title. Single source of truth for what this game is.*
+*Single source of truth for what this game is. The title is DoorPeach
+Apocalypse; GoorPeach is the scooter courier brand.*
 
 -----
 
@@ -21,7 +22,7 @@ Australian English throughout. Dry, deadpan tone. Reserve exclamation marks for 
 - 1 heart: smoke trailing from bonnet, one headlight gone
 
 **Controls (desktop):** A/D or ←/→ steer · S or ↓ brake · Space fire · P pause
-**Controls (mobile):** drag-anywhere lower-left to steer · hold lower-right to brake · tap upper-right to fire · landscape lock (game prompts rotation if portrait)
+**Controls (mobile):** drag in the lower-left zone to steer · hold the lower-right zone to brake · tap the upper-right zone to fire. Portrait and landscape are both fully playable. Settings can switch the steer pad between joystick and swipe modes.
 
 -----
 
@@ -33,7 +34,7 @@ Australian English throughout. Dry, deadpan tone. Reserve exclamation marks for 
 |ChewSnog |E-bike  |Tanky, holds lane              |2 |Bile green  |
 |GorgeRush|Pushbike|Slow, swarms in clusters of 3–5|1 |Magenta     |
 
-All carry glowing food bags. Bag size scales up by level — visual cue the nerd is getting hungrier.
+All carry glowing food bags. The current build uses one food-bag sprite and one display size for every courier.
 
 -----
 
@@ -43,14 +44,14 @@ Iconic green-and-cream **W-class trams** spawn from cross streets perpendicular 
 
 **Fairness via telegraphing.** Every tram spawn is announced 1.5 seconds before impact:
 
-- Crossing-light pair flashes red on the road ahead at the cross-street position
-- Approaching tram bell sound (`ding-ding`) plays loud and pans from the appropriate side
+- A flashing hazard band, crossing lights and direction chevrons mark the cross-street position
+- The tram bell rings loud across the telegraph window
 
 A player paying attention has time to brake or steer through. A player not paying attention dies. That’s the deal.
 
 **Spawn rules:**
 
-- 1–2 trams per driving level
+- 2–3 trams per driving level
 - Never within the first 5 seconds of a level (no instant-death surprises)
 - Never within 2 seconds of another tram (give the player time to recover composure)
 - Never in the boss arena (Kew lawn — no tracks)
@@ -62,7 +63,7 @@ A player paying attention has time to brake or steer through. A player not payin
 
 ## Levels
 
-Four driving levels then a boss arena. Each driving level is 60–90s of scrolling auto-forward play ending at a checkpoint sign.
+Four driving levels then a boss arena. Each driving level is about 45 seconds of scrolling auto-forward play, ending at a checkpoint sign.
 
 1. **Richmond** — Bridge Rd / Swan St. Mild traffic. Tutorial wave. Skipping Girl sign easter egg.
 1. **Fitzroy** — Brunswick St. Hipster cluster. Tighter streets, more cyclists.
@@ -78,7 +79,7 @@ Level config lives in `src/data/levels.ts`. Adding a level = editing one file.
 
 |Pickup          |Effect                       |Duration  |
 |----------------|-----------------------------|----------|
-|Ozempic pen ammo|+3 shots                     |one-shot  |
+|Ozempic pen ammo|+4 shots                     |one-shot  |
 |Tram-line boost |+50% speed                   |6s        |
 |Parma shield    |absorbs 1 hit                |until used|
 |Magpie swoop    |clears all couriers in radius|one-shot  |
@@ -105,36 +106,39 @@ You can also ram couriers off course before they reach him (costs no ammo but ri
 
 ### Phase 2 — The Tiguan escape
 
-If the feed meter hits 100%, the nerd bolts for the Tiguan, gets in, and tries to drive off the screen. You have **15 seconds** to disable the Tiguan with Ozempic pens. The Tiguan moves fast and turns sharply. Couriers continue to harass.
+If the feed meter hits 100%, the nerd bolts for the Tiguan, gets in, and tries to drive off the screen. You have **18 seconds** to disable the Tiguan with Ozempic pens. The Tiguan drives fast toward the exit. Couriers continue to harass.
 
-- Tiguan disabled in time → switches back to Phase 1 with feed meter reset to 50% as second-wind difficulty.
+- Tiguan disabled in time → switches back to Phase 1 with feed meter reset to 45% as second-wind difficulty.
 - Tiguan escapes → game over: *“He’s gone to a Grill’d in Chadstone. You can’t follow.”*
 
 ### Win condition
 
-Feed meter empties in Phase 1. Nerd flops backward. Pan up to the Boroondara skyline. Victory card.
+Feed meter empties in Phase 1. Nerd flops backward. Victory card, then the scoreboard initials entry.
 
 -----
 
 ## Menus & Screens
 
-- **Title screen** — city skyline silhouette, big chunky logo, Start / Level Select / Settings / Credits.
+- **Title screen** — city skyline silhouette, big chunky logo, Start / Level Select / High Scores / Settings / Credits.
 - **Level Select** — unlocks as you progress. Padlocks on locked levels.
-- **Pause overlay** — translucent, four buttons: Resume / Restart Level / Quit to Menu / Mute toggle.
-- **Settings** — sound volume, music volume, touch steer sensitivity, touch input mode (joystick vs swipe).
-- **Game Over** — death-cause text + Restart / Quit. Three writing variants per level.
-- **Victory** — confetti + skyline + “Kew is safe. For now.” + Restart / Menu.
+- **Pause overlay** — translucent: Resume / Restart Level / Quit to Menu / Mute toggle. Open with P or Escape.
+- **Settings** — music and sound volume, CRT scanlines, reduced motion, touch steer sensitivity and touch input mode (joystick vs swipe).
+- **Game Over** — death-cause line + Restart Level / Submit Score / Quit to Menu. One line per level.
+- **Victory** — confetti + skyline + “Kew is safe. For now.” + Enter Initials / Menu. The initials go to the global Top-20.
 
 -----
 
 ## Sound
+
+*Current build: placeholder audio. The list below is the target; see
+`public/audio/README.md` for the current files and reuse.*
 
 - Menu loop — synth-y, slightly menacing
 - Driving loop — faster, percussive (two variants, reused across the four suburbs)
 - Boss loop — heavy and stupid
 - SFX — Ozempic shoot, courier crash (comedic), engine rev, Tiguan engine start (Phase 2), heart lost, power-up pickup, victory sting, defeat sting
 
-All sourced royalty-free from Pixabay / freesound. Full list in `ASSETS.md`.
+Target sources are royalty-free Pixabay / freesound files. Full list in `ASSETS.md`.
 
 -----
 
@@ -146,7 +150,7 @@ All sourced royalty-free from Pixabay / freesound. Full list in `ASSETS.md`.
 
 - Phaser config: `pixelArt: true`, `roundPixels: true`, `antialias: false`
 - Internal render resolution 480×270 scaled up — gives chunky-pixel “low colour depth” feel
-- Subtle CRT scanline overlay at 20% opacity (toggleable in settings, default on)
+- Subtle CRT overlay (toggleable in Settings, default on; reduced motion flattens the curve and RGB split)
 - No drop shadows. No soft gradients. Hard edges, flat fills.
 
 **Strong Melbourne signposting** in the background tiles: tram lines, painted bike lanes, hi-vis hazard markings. Easter eggs: Skipping Girl sign (Abbotsford), Vic Market awning, MCG silhouette, Brunswick St cafe row, Eastern Fwy overpass, Kew Victorian mansion.
@@ -196,9 +200,11 @@ Australian English. Dry, deadpan. No corporate cheer.
 ## Out of scope (do not build)
 
 - Multiplayer
-- Online leaderboards
 - User accounts / login
 - In-app purchases
 - Cutscenes beyond static victory/defeat cards
 - Anything outside the five levels above
 - Real brand names (Uber Eats, Menulog, DoorDash) — parody only
+
+A single global Top-20 board is in scope. It is the one backend exception; see
+`docs/SCOREBOARD.md`.

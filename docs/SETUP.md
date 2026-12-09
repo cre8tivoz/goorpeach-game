@@ -1,6 +1,7 @@
-# Setup — GoorPeach Apocalypse
+# Setup — DoorPeach Apocalypse
 
-*For a non-technical builder handing off to Claude Code. Follow in order.*
+*For a non-technical builder handing off to Claude Code. Follow in order. The
+current repository is already built; use this guide for a fresh rebuild.*
 
 -----
 
@@ -22,8 +23,8 @@
 Open Terminal. `cd` to wherever you keep code projects. Then:
 
 ```bash
-npm create vite@latest goorpeach -- --template vanilla-ts
-cd goorpeach
+npm create vite@latest doorpeach-game -- --template vanilla-ts
+cd doorpeach-game
 npm install
 npm install phaser
 ```
@@ -39,29 +40,38 @@ Make a `docs/` folder in the project root. Copy in:
 - `BRIEF.md` → `docs/BRIEF.md`
 - `ASSETS.md` → `docs/ASSETS.md`
 - `SETUP.md` → `docs/SETUP.md` (this file)
+- `SCOREBOARD.md` → `docs/SCOREBOARD.md`
+- `ROADMAP.md` → `docs/ROADMAP.md`
 
-Then put `CLAUDE.md` in the **project root** (not in docs/). Claude Code reads it from the root automatically every session.
+Then put `CLAUDE.md`, `README.md` and `CREDITS.md` in the **project root**
+(not in docs/). Claude Code reads `CLAUDE.md` from the root automatically every
+session.
 
 Your folder should now look like:
 
 ```
-goorpeach/
+doorpeach-game/
 ├── CLAUDE.md          ← here
+├── README.md
+├── CREDITS.md
 ├── docs/
 │   ├── BRIEF.md
 │   ├── ASSETS.md
-│   └── SETUP.md
+│   ├── SETUP.md
+│   ├── SCOREBOARD.md
+│   └── ROADMAP.md
+├── functions/api/scores.ts
+├── migrations/
 ├── src/
 ├── public/
-├── package.json
-└── ... (Vite default files)
+└── package.json
 ```
 
 -----
 
 ## Step 3 — Make a GitHub repo
 
-1. github.com → New repo → name it `goorpeach` (or whatever) → **don’t** init with README.
+1. github.com → New repo → name it `doorpeach-game` (or whatever) → **don’t** init with README.
 1. Copy the two commands GitHub shows you under “push an existing repository”.
 1. Run them in the project folder.
 
@@ -81,7 +91,7 @@ When that’s done, verify the structure matches CLAUDE.md.
 
 **Prompt 2 — First playable**
 
-> Implement BootScene, PreloadScene with a real progress bar, and MenuScene with a Start button. Wire systems/Audio.ts to unlock the audio context on the first Start click. I should be able to run `npm run dev` and see a styled menu with the working title “GoorPeach Apocalypse” on it.
+> Implement BootScene, PreloadScene with a real progress bar, and MenuScene with a Start button. Wire systems/Audio.ts to unlock the audio context on the first Start click. I should be able to run `npm run dev` and see a styled menu with the title “DoorPeach Apocalypse” on it.
 
 Run `npm run dev` and check. If broken, paste the browser console error back to Claude Code.
 
@@ -96,13 +106,23 @@ Continue one prompt per step from the working-pattern list at the bottom of CLAU
 ## Step 5 — Deploy to Cloudflare Pages
 
 1. dash.cloudflare.com → **Workers & Pages** → Create → Pages → Connect to Git.
-1. Pick your `goorpeach` repo.
+1. Pick your `doorpeach-game` repo.
 1. Build command: `npm run build`. Output directory: `dist`. Framework preset: Vite.
 1. Save and deploy.
 
-Cloudflare gives you a `goorpeach.pages.dev` URL (or similar). Custom domain is optional later.
+Cloudflare gives you a `doorpeach.pages.dev` URL (or similar). The live project
+uses `doorpeach-apocolypse.pages.dev`. Custom domain is optional later.
 
 Every `git push origin main` from now on triggers a redeploy in ~30 seconds.
+
+## Step 6 — Create the scoreboard database
+
+The global Top-20 needs Cloudflare D1. Follow `docs/SCOREBOARD.md`:
+
+1. `npx wrangler d1 create goorpeach-scores` (the database name can stay).
+1. Paste the printed id into `wrangler.toml` → `[[d1_databases]].database_id`.
+1. Run `npm run db:migrate:remote` to create the table.
+1. Bind the D1 database to the Pages project as `DB` (Settings → Functions → D1 bindings).
 
 -----
 
