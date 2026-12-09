@@ -1,5 +1,5 @@
 /**
- * Headless browser playtest — exercises menu → drive → level select flows.
+ * Headless browser smoke test — menu → drive → pause → menu screens.
  * Run: node scripts/playtest.mjs (dev server must be on localhost:5173)
  */
 import { chromium } from 'playwright';
@@ -47,30 +47,14 @@ async function main() {
   await page.waitForTimeout(2500);
 
   const canvas = page.locator('#game-root canvas').first();
+  await canvas.screenshot({ path: join(OUT, '01-menu.png') });
 
-  async function sampleCenter() {
-    return page.evaluate(() => {
-      const c = document.querySelector('#game-root canvas');
-      if (!c) return null;
-      const gl = c.getContext('webgl') || c.getContext('webgl2');
-      if (!gl) return null;
-      const pixels = new Uint8Array(4);
-      gl.readPixels(240, 135, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-      return [...pixels];
-    });
-  }
-  const menuPixels = await sampleCenter();
-  console.log('Menu centre RGBA:', menuPixels);
-  await canvas.screenshot({ path: join(OUT, '01-after-preload.png') });
-
-  // START button ~ (240, 140)
-  await clickCanvas(canvas, 240, 140);
+  // START is a real pointer click so the audio-unlock path is exercised.
+  await clickCanvas(canvas, 240, 135);
   await page.waitForTimeout(1200);
-  const drivePixels = await sampleCenter();
-  console.log('Drive centre RGBA:', drivePixels);
-  await canvas.screenshot({ path: join(OUT, '02-drive-scene.png') });
+  await canvas.screenshot({ path: join(OUT, '02-drive.png') });
 
-  // Drive: steer left/right, brake, fire
+  // Drive: steer left/right, brake, fire.
   await page.keyboard.down('ArrowLeft');
   await page.waitForTimeout(400);
   await page.keyboard.up('ArrowLeft');
@@ -87,24 +71,42 @@ async function main() {
   await page.waitForTimeout(3000);
   await canvas.screenshot({ path: join(OUT, '03-driving.png') });
 
-  // Quit to menu (P key)
-  await page.keyboard.press('P');
+  // P opens the pause overlay in DriveScene. Q quits to the menu.
+  await page.keyboard.press('p');
+  await page.waitForTimeout(700);
+  await canvas.screenshot({ path: join(OUT, '04-pause-overlay.png') });
+  await page.keyboard.press('q');
   await page.waitForTimeout(800);
-  await canvas.screenshot({ path: join(OUT, '04-back-to-menu.png') });
+  await canvas.screenshot({ path: join(OUT, '05-menu-after-drive.png') });
 
-  // Level Select
-  await clickCanvas(canvas, 240, 168);
+  // Menu shortcut 2 → Level Select. Escape returns to the menu.
+  await page.keyboard.press('2');
   await page.waitForTimeout(800);
-  await canvas.screenshot({ path: join(OUT, '05-level-select.png') });
-
-  // Back from level select (Escape or back button — try Escape first)
+  await canvas.screenshot({ path: join(OUT, '06-level-select.png') });
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(500);
-
-  // SETTINGS shows coming soon
-  await clickCanvas(canvas, 240, 196);
   await page.waitForTimeout(600);
-  await canvas.screenshot({ path: join(OUT, '06-settings-stub.png') });
+
+  // Menu shortcut 4 → Settings. Escape returns to the menu.
+  await page.keyboard.press('4');
+  await page.waitForTimeout(700);
+  await canvas.screenshot({ path: join(OUT, '07-settings.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+
+  // Menu shortcut 3 → High Scores. M returns to the menu.
+  await page.keyboard.press('3');
+  await page.waitForTimeout(1600);
+  await canvas.screenshot({ path: join(OUT, '08-high-scores.png') });
+  await page.keyboard.press('m');
+  await page.waitForTimeout(700);
+
+  // Menu shortcut 5 → Credits. Escape returns to the menu.
+  await page.keyboard.press('5');
+  await page.waitForTimeout(700);
+  await canvas.screenshot({ path: join(OUT, '09-credits.png') });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+  await canvas.screenshot({ path: join(OUT, '10-menu-final.png') });
 
   const fatalErrors = errors.filter(
     (e) => !e.includes('[Preload] could not load') && !e.includes('Failed to load resource')
