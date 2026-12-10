@@ -40,7 +40,7 @@ This table matches the current files.
 |Power-up: parma shield                 |1                     |32×32    |Parma slice in a lime shield; floats in code                        |
 |Power-up: magpie swoop                 |1                     |32×32    |Black + white bird; floats in code                                  |
 |The Nerd — idle                        |1                     |128×128  |Patagonia vest; feed/hit/bolt are runtime effects                   |
-|VW Tiguan — driving                    |2-frame bob           |192×64   |Black, red tail lights; clean frame looped with a 1px bob           |
+|VW Tiguan — driving                    |2-frame bob           |96×64    |Black, red tail lights; clean frame looped with a 1px bob           |
 |W-class tram — body                    |4-frame side-roll loop|320×96   |Green + cream, classic Melbourne livery                             |
 |W-class tram — warning lights          |1                     |32×16    |Red + yellow crossing lights; alpha-flashed in code                 |
 |Suburb landmark — Skipping Girl sign   |1                     |64×96    |Abbotsford easter egg                                               |
