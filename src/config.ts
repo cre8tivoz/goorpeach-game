@@ -98,11 +98,8 @@ export const SPRITE_PATHS = {
   powerupShield: 'sprites/generated/powerup-shield.png',
   powerupMagpie: 'sprites/generated/powerup-magpie.png',
 
-  // Boss arena (Kew) — Nerd state sprites (Tiguan uses tiguanDriveSheet)
+  // Boss arena (Kew) — the idle Nerd sprite; feed/hit/bolt states are runtime effects.
   bossNerd: 'sprites/generated/boss-nerd.png',
-  bossNerdFeed: 'sprites/generated/boss-nerd-feed.png',
-  bossNerdHit: 'sprites/generated/boss-nerd-hit.png',
-  bossNerdBolt: 'sprites/generated/boss-nerd-bolt.png',
   landmarkKewMansion: 'sprites/generated/landmark-kew-mansion.png',
 
   // Suburb landmarks (easter eggs per level)
@@ -129,8 +126,8 @@ export const ANIMS = {
   courierEbikeWobble: { sheet: 'courierEbikeSheet', start: 0, end: 3, rate: 6, repeat: -1 },
   courierPushbikePedal: { sheet: 'courierPushbikeSheet', start: 0, end: 3, rate: 10, repeat: -1 },
   foodBagPulse: { sheet: 'foodBagSheet', start: 0, end: 3, rate: 6, repeat: -1 },
-  playerTurnLeft: { sheet: 'playerTurnLeftSheet', start: 0, end: 4, rate: 14, repeat: 0 },
-  playerTurnRight: { sheet: 'playerTurnRightSheet', start: 0, end: 4, rate: 14, repeat: 0 },
+  playerTurnLeft: { sheet: 'playerTurnLeftSheet', start: 0, end: 3, rate: 14, repeat: 0 },
+  playerTurnRight: { sheet: 'playerTurnRightSheet', start: 0, end: 3, rate: 14, repeat: 0 },
   tramRoll: { sheet: 'tramBodySheet', start: 0, end: 3, rate: 8, repeat: -1 },
   tiguanDrive: { sheet: 'tiguanDriveSheet', start: 0, end: 1, rate: 6, repeat: -1 },
 } as const;
@@ -772,9 +769,6 @@ export const BOSS = {
     texture: 'bossNerd',
     textures: {
       idle: 'bossNerd',
-      feed: 'bossNerdFeed',
-      hit: 'bossNerdHit',
-      bolt: 'bossNerdBolt',
     },
     feedFlashMs: 450,
     hitFlashMs: 220,

@@ -4,55 +4,49 @@
 
 ## Current state
 
-- **Sprites:** 25 generated PNGs and animation sheets live in
+- **Sprites:** 22 generated PNGs and animation sheets live in
   `public/sprites/generated/`. They load through `SPRITE_PATHS` and
-  `SPRITE_SHEETS` in `src/config.ts`.
+  `SPRITE_SHEETS` in `src/config.ts`. The Nerd uses one sprite; feed, hit and
+  bolt are runtime effects.
 - **Road:** drawn procedurally in `DriveScene`. No road tileset is in use.
 - **Audio:** placeholder freesound and Pixabay files live in `public/audio/`.
   Several SFX reuse the same trimmed crash clip. See `public/audio/README.md`.
 - **Not in the repo:** the Path B public sprite packs below. They are optional
   sources, not current files.
-- **Remaining art work:** a cohesion pass across the generated sprites. See
-  `docs/ROADMAP.md`.
+- **Visual style:** the cohesion pass is applied — one palette, a 1px outline
+  and a top-left light. See `docs/VISUAL_STYLE.md`.
 
 -----
 
 ## Sprite list
 
 All top-down view. Transparent PNG. Sliced as sprite sheets where animation needed.
+This table matches the current files.
 
 |Asset                                  |Frames                |Size (px)|Notes                                                               |
 |---------------------------------------|----------------------|---------|--------------------------------------------------------------------|
 |Player Commodore — clean               |1                     |64×128   |Faded paint, hi-vis pink hazard accents                             |
 |Player Commodore — damaged (2 HP)      |1                     |64×128   |Cracked windscreen, missing bumper                                  |
 |Player Commodore — wrecked (1 HP)      |1                     |64×128   |Smoke trail, one headlight gone                                     |
-|Player Commodore — turning left        |5-frame anim          |64×128   |Subtle body roll                                                    |
-|Player Commodore — turning right       |5-frame anim          |64×128   |Mirror of left                                                      |
+|Player Commodore — turning left        |4-frame anim          |64×128   |Subtle body roll                                                    |
+|Player Commodore — turning right       |4-frame anim          |64×128   |Mirror of left                                                      |
 |GoorPeach scooter + rider              |4-frame wobble loop   |48×80    |Peach orange                                                        |
 |ChewSnog e-bike + rider                |4-frame wobble loop   |48×80    |Bile green                                                          |
-|GorgeRush pushbike + rider             |6-frame pedal loop    |40×72    |Magenta                                                             |
-|Food bag (glowing) — small             |8-frame pulse         |24×24    |Yellow halo                                                         |
-|Food bag (glowing) — medium            |8-frame pulse         |32×32    |Yellow halo, brighter                                               |
-|Food bag (glowing) — large             |8-frame pulse         |40×40    |Yellow halo, brightest                                              |
+|GorgeRush pushbike + rider             |4-frame pedal loop    |40×72    |Magenta                                                             |
+|Food bag (glowing)                     |4-frame pulse         |24×24    |Cream handle, yellow body, runtime halo                             |
 |Ozempic pen projectile                 |1                     |16×32    |White / blue, faint glint                                           |
-|Power-up: ammo (Ozempic pen)           |8-frame float         |32×32    |Pen icon                                                            |
-|Power-up: tram-line boost              |8-frame float         |32×32    |Tram-track stripe                                                   |
-|Power-up: parma shield                 |8-frame float         |32×32    |Parma slice icon                                                    |
-|Power-up: magpie swoop                 |8-frame float         |32×32    |Black + white wing                                                  |
-|The Nerd — idle                        |4-frame breath        |256×256  |Patagonia vest over band tee                                        |
-|The Nerd — receiving feed              |4-frame chomp         |256×256  |Inflates each frame                                                 |
-|The Nerd — bolting to Tiguan           |6-frame run           |256×256  |Comically fast for his size                                         |
-|The Nerd — hit by Ozempic              |4-frame wince         |256×256  |Deflates slightly                                                   |
-|VW Tiguan — parked                     |1                     |192×128  |Black, smug grille                                                  |
-|VW Tiguan — driving                    |8-frame wheel-spin    |192×128  |Diesel smoke from exhaust                                           |
+|Power-up: ammo (Ozempic pen)           |1                     |32×32    |Pen icon; floats in code                                            |
+|Power-up: tram-line boost              |1                     |32×32    |Tram-track rails and chevrons; floats in code                       |
+|Power-up: parma shield                 |1                     |32×32    |Parma slice in a lime shield; floats in code                        |
+|Power-up: magpie swoop                 |1                     |32×32    |Black + white bird; floats in code                                  |
+|The Nerd — idle                        |1                     |128×128  |Patagonia vest; feed/hit/bolt are runtime effects                   |
+|VW Tiguan — driving                    |2-frame bob           |192×64   |Black, red tail lights; clean frame looped with a 1px bob           |
 |W-class tram — body                    |4-frame side-roll loop|320×96   |Green + cream, classic Melbourne livery                             |
-|W-class tram — warning lights          |6-frame flash         |64×64    |Red crossing lights, pre-tram telegraph                             |
-|Road tile set                          |64×64 tiles           |—        |Asphalt, painted bike lane, tram tracks, white line, hazard markings|
-|Suburb landmark — Skipping Girl sign   |1                     |128×192  |Abbotsford easter egg                                               |
-|Suburb landmark — Vic Market awning    |1                     |256×96   |Carlton skyline element                                             |
-|Suburb landmark — MCG silhouette       |1                     |384×96   |Horizon element                                                     |
-|Suburb landmark — Eastern Fwy overpass |1                     |320×128  |Level 4 transition                                                  |
-|Suburb landmark — Kew Victorian mansion|1                     |384×256  |Boss arena backdrop                                                 |
+|W-class tram — warning lights          |1                     |32×16    |Red + yellow crossing lights; alpha-flashed in code                 |
+|Suburb landmark — Skipping Girl sign   |1                     |64×96    |Abbotsford easter egg                                               |
+|Suburb landmark — Vic Market awning    |1                     |128×48   |Carlton market awning                                               |
+|Suburb landmark — MCG silhouette       |1                     |192×48   |Horizon element                                                     |
+|Suburb landmark — Kew Victorian mansion|1                     |192×128  |Boss arena backdrop                                                 |
 
 -----
 

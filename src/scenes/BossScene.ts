@@ -111,7 +111,7 @@ export class BossScene extends Phaser.Scene {
       .text(240, 40, 'KEW — THE NERD', { fontFamily: 'Bungee', fontSize: '14px', color: COLOUR_HEX.textDark })
       .setOrigin(0.5);
 
-    // The Nerd — Grok-generated Patagonia-vest boss sprite
+    // The Nerd — one pixel-art sprite; feed/hit/bolt are runtime effects.
     this.nerd = this.add.image(BOSS.nerd.x, BOSS.nerd.y, BOSS.nerd.texture);
     this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
     this.nerd.setOrigin(0.5, 0.5);
@@ -433,8 +433,30 @@ export class BossScene extends Phaser.Scene {
   private enterEscape(): void {
     this.phase = 'escape';
     const boltY = this.nerd.y;
-    this.nerd.setTexture(BOSS.nerd.textures.bolt);
+    this.tweens.killTweensOf(this.nerd);
+    this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
+    this.nerd.clearTint();
     this.nerd.setVisible(true);
+
+    // Speed lines and a tilt sell the bolt without a second portrait sprite.
+    const speedLines = this.add.graphics().setDepth(1);
+    speedLines.lineStyle(2, COLOURS.caution, 0.7);
+    for (const dx of [-46, -32, 32, 46]) {
+      speedLines.beginPath();
+      speedLines.moveTo(this.nerd.x + dx, boltY + 12);
+      speedLines.lineTo(this.nerd.x + dx, boltY + 46);
+      speedLines.strokePath();
+    }
+    this.tweens.add({
+      targets: speedLines,
+      alpha: 0,
+      y: -18,
+      duration: BOSS.nerd.boltRunMs,
+      onComplete: () => speedLines.destroy(),
+    });
+    this.tweens.add({ targets: this.nerd, angle: -6, duration: 120, yoyo: true, ease: 'Sine.easeOut' });
     this.tweens.add({
       targets: this.nerd,
       y: boltY - 36,
@@ -488,7 +510,10 @@ export class BossScene extends Phaser.Scene {
   private returnToFeeding(): void {
     this.tiguan?.destroy();
     this.tiguan = undefined;
+    this.tweens.killTweensOf(this.nerd);
     this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
     this.nerd.setVisible(true);
     this.nerd.setPosition(BOSS.nerd.x, BOSS.nerd.y);
     this.nerd.clearTint();
@@ -499,12 +524,43 @@ export class BossScene extends Phaser.Scene {
   }
 
   private showNerdState(state: 'feed' | 'hit'): void {
-    const tex = state === 'feed' ? BOSS.nerd.textures.feed : BOSS.nerd.textures.hit;
     const ms = state === 'feed' ? BOSS.nerd.feedFlashMs : BOSS.nerd.hitFlashMs;
-    this.nerd.setTexture(tex);
+
+    // Keep one idle texture and sell the state with tint, scale and angle. This
+    // replaces the old feed/hit/bolt portraits, which did not match the pixel art.
+    this.tweens.killTweensOf(this.nerd);
+    this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
+    this.nerd.clearTint();
+
+    if (state === 'feed') {
+      this.nerd.setTint(COLOURS.caution);
+      this.tweens.add({
+        targets: this.nerd,
+        scaleX: this.nerd.scaleX * 1.08,
+        scaleY: this.nerd.scaleY * 1.08,
+        duration: Math.max(80, ms / 2),
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      });
+    } else {
+      this.nerd.setTint(COLOURS.magenta);
+      this.tweens.add({
+        targets: this.nerd,
+        angle: 4,
+        duration: Math.max(40, ms / 4),
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      });
+    }
+
     this.time.delayedCall(ms, () => {
       if (this.nerd.active && this.phase === 'feeding') {
-        this.nerd.setTexture(BOSS.nerd.textures.idle);
+        this.tweens.killTweensOf(this.nerd);
+        this.nerd.clearTint();
+        this.nerd.setAngle(0);
+        this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
       }
     });
   }

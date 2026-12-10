@@ -3,6 +3,7 @@ import { SCENES, COLOURS, COLOUR_HEX } from '../config';
 import { Audio } from '../systems/Audio';
 import { Persistence } from '../systems/Persistence';
 import { CrtOverlay } from '../ui/CrtOverlay';
+import { TitleLogo } from '../ui/TitleLogo';
 import { getLayout } from '../systems/Layout';
 import { announce } from '../systems/A11y';
 
@@ -39,24 +40,11 @@ export class MenuScene extends Phaser.Scene {
     // Drawn first so the menu panel sits cleanly on top of it (skyline frames the sides).
     this.drawSkyline();
 
-    // Big chunky title — Bungee + palette
-    this.add
-      .text(centerX, height * 0.15, 'DOORPEACH', {
-        fontFamily: 'Bungee',
-        fontSize: '36px',
-        color: COLOUR_HEX.text,
-        align: 'center',
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(centerX, height * 0.24, 'APOCALYPSE', {
-        fontFamily: 'Bungee',
-        fontSize: '16px',
-        color: COLOUR_HEX.hazard,
-        align: 'center',
-      })
-      .setOrigin(0.5);
+    // Layered wordmark with a hazard rule — same mark as the loading screen.
+    new TitleLogo(this, centerX, height * 0.13, {
+      fontSize: width < 360 ? 28 : 36,
+      subSize: width < 360 ? 11 : 16,
+    });
 
     // Tagline (dry, Australian, per BRIEF.md) — smaller on narrow/portrait widths
     this.add

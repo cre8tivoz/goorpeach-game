@@ -28,13 +28,13 @@ The things a discerning eye clocks first on any web game. Highest leverage.
 - The system work (per-level track switching, a clean SFX map, ducking) can be
   scaffolded now so better files drop straight in later.
 
-### 2. Cohesive bespoke art
-- Sprites are individually fine but not a *unified* set — they want one palette,
-  one lighting angle, one outline weight across every car, courier, tram and
-  landmark.
-- A signature **animated title logo**, real-feeling Melbourne landmarks, and
-  Commodore damage states that actually look battered.
-- Makes it feel art-directed rather than assembled.
+### 2. Cohesive bespoke art — implemented
+- The 22 sprites now use one palette, one 1px outline and a top-left light. The
+  blurry boss states, food bag, power-up icons, pen, Vic Market sign and tram
+  warning light are replaced with hand-drawn pixel art.
+- The Nerd feed/hit/bolt states are runtime tint, scale and speed-line effects.
+  The title uses a layered animated wordmark.
+- Remaining: a final look pass on phone screens and more landmark variety.
 
 ---
 
