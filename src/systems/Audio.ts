@@ -30,6 +30,8 @@ export class Audio {
   private musicVolume = 0.65;
   private sfxVolume = 0.85;
   private readonly stopTimers = new Map<string, number>();
+  /** Live one-shot instances we own, so replacement and expiry can destroy them. */
+  private readonly timedSounds = new Map<string, Phaser.Sound.BaseSound>();
 
   constructor(private readonly soundManager: Phaser.Sound.BaseSoundManager) {}
 
@@ -63,6 +65,15 @@ export class Audio {
     this.music.play();
   }
 
+  /** Scene-entry-safe music start. A missing or broken track never blocks a scene. */
+  playMusicSafe(key: SfxKey): void {
+    try {
+      this.playMusic(key);
+    } catch (e) {
+      console.info('[Audio] music failed:', key, e);
+    }
+  }
+
   playSfx(key: SfxKey, volume = 1.0): void {
     if (this.muted) return;
     const capMs = TIMED_ONE_SHOTS[key];
@@ -77,40 +88,31 @@ export class Audio {
 
   playTimedSfx(key: SfxKey, maxMs: number, volume = 1.0, seek = 0): void {
     if (this.muted) return;
-    this.clearStopTimer(key);
+    const audioKey = key as string;
+    // Cut and destroy any previous instance of this key (stops fire-stack doubling).
+    this.stopTimedSfx(key);
     this.resumeContext();
-    // Cut any still-playing instance of this key before starting (stops fire-stack doubling).
-    this.soundManager.stopByKey(key as string);
     const vol = Math.max(0, Math.min(1, volume * this.sfxVolume));
-    this.soundManager.play(key as string, { volume: vol, seek });
-    const timer = window.setTimeout(() => {
-      this.soundManager.stopByKey(key as string);
-      this.stopTimers.delete(key as string);
-    }, maxMs);
-    this.stopTimers.set(key as string, timer);
-  }
 
-  /** Tram ding — dedicated path via add()+play (more reliable than bare play()). */
-  playTramBell(volume = AUDIO_SFX.tramBellVolume): void {
-    if (this.muted) return;
-    this.clearStopTimer('tramBell');
-    this.resumeContext();
-    this.soundManager.stopByKey('tramBell');
-
-    const vol = Math.max(0, Math.min(1, volume * this.sfxVolume));
-    const sound = this.soundManager.add('tramBell', { volume: vol });
-    const cleanup = (): void => {
+    // Own the instance. Bare play() cleans up on COMPLETE, but a stopped sound lingers.
+    const sound = this.soundManager.add(audioKey, { volume: vol, seek });
+    const finish = (): void => {
+      this.clearStopTimer(key);
+      if (this.timedSounds.get(audioKey) === sound) this.timedSounds.delete(audioKey);
       if (sound.isPlaying) sound.stop();
       sound.destroy();
     };
-    sound.once(Phaser.Sound.Events.COMPLETE, cleanup);
+    sound.once(Phaser.Sound.Events.COMPLETE, finish);
+    this.timedSounds.set(audioKey, sound);
     sound.play();
 
-    const timer = window.setTimeout(() => {
-      cleanup();
-      this.stopTimers.delete('tramBell');
-    }, AUDIO_SFX.tramBellMaxMs);
-    this.stopTimers.set('tramBell', timer);
+    const timer = window.setTimeout(finish, maxMs);
+    this.stopTimers.set(audioKey, timer);
+  }
+
+  /** Tram ding — the generic timed path already uses add()+play. */
+  playTramBell(volume = AUDIO_SFX.tramBellVolume): void {
+    this.playTimedSfx('tramBell', AUDIO_SFX.tramBellMaxMs, volume, AUDIO_SFX.tramBellSeekSec);
   }
 
   playCourierCrash(volume = 1.0): void {
@@ -122,8 +124,13 @@ export class Audio {
   }
 
   stopTimedSfx(key: SfxKey): void {
+    const audioKey = key as string;
     this.clearStopTimer(key);
-    this.soundManager.stopByKey(key as string);
+    const sound = this.timedSounds.get(audioKey);
+    if (!sound) return;
+    this.timedSounds.delete(audioKey);
+    if (sound.isPlaying) sound.stop();
+    sound.destroy();
   }
 
   stopSfx(key: SfxKey): void {
@@ -131,8 +138,8 @@ export class Audio {
   }
 
   stopAllSfx(): void {
-    for (const key of [...this.stopTimers.keys()]) {
-      this.clearStopTimer(key as SfxKey);
+    for (const key of [...this.timedSounds.keys()]) {
+      this.stopTimedSfx(key as SfxKey);
     }
     this.stopTimers.clear();
     for (const sound of this.soundManager.getAllPlaying()) {

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS, AUDIO_SFX } from '../config';
 import { getLayout } from '../systems/Layout';
 import { LEVELS } from '../data/levels';
 import { PlayerCar } from '../entities/PlayerCar';
@@ -487,7 +487,7 @@ export class DriveScene extends Phaser.Scene {
         break;
       case 'boost':
         this.player.applyBoost(POWERUP.boost.durationMs);
-        this.playSfx('engineRev', 0.55);
+        this.playSfx('engineRev', AUDIO_SFX.boostVolume);
         break;
       case 'shield':
         this.player.applyShield();

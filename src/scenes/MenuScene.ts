@@ -92,7 +92,7 @@ export class MenuScene extends Phaser.Scene {
       if (this.audio) {
         const nowMuted = this.audio.toggleMute();
         muteBtn.setText(nowMuted ? 'M' : '♫');
-        if (!nowMuted) this.audio.playMusic('menuLoop');
+        if (!nowMuted) this.audio.playMusicSafe('menuLoop');
         announce(nowMuted ? 'Audio muted' : 'Audio unmuted');
       }
     };
@@ -149,7 +149,7 @@ export class MenuScene extends Phaser.Scene {
       this.audio = existing;
       this.statusText.setText('audio ready — tap START to drive');
       // Returning from a run or a menu screen: bring the title loop back.
-      if (!this.audio.isMuted) this.audio.playMusic('menuLoop');
+      if (!this.audio.isMuted) this.audio.playMusicSafe('menuLoop');
     }
 
     announce('Main Menu: Press 1 or Start to drive, 2 for Level Select, 3 for High Scores, 4 for Settings, 5 for Credits');

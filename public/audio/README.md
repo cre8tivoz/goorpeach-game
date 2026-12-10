@@ -48,7 +48,7 @@ yet had a full listen test on phone speakers; treat that as the next audio task.
 ## Replacing a file
 
 1. Keep the same file name, or change the path in `AUDIO_PATHS`.
-2. Keep music loops short (20–35s) and effects short (under 2s).
+2. Keep music loops short (20–35s). Each effect must fit its cap in `AUDIO_SFX` (for example `ozempicFireMaxMs`), or raise and test that cap with the new file.
 3. Update this file and `CREDITS.md` with the source and licence.
 
 All current audio is original work for DoorPeach Apocalypse. It needs no

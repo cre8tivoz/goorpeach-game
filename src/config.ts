@@ -178,6 +178,10 @@ export const AUDIO_SFX = {
   bossHitMaxMs: 380,
   engineRevMaxMs: 1000,
   tramImpactMaxMs: 1400,
+  /** Mix levels for cues added with the original soundtrack. */
+  boostVolume: 0.55,
+  bossHitVolume: 0.7,
+  tiguanFailVolume: 0.85,
 } as const;
 
 /* -------------------------------------------------------------------------- */
