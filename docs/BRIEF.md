@@ -106,7 +106,7 @@ You can also ram couriers off course before they reach him (costs no ammo but ri
 
 ### Phase 2 — The Tiguan escape
 
-If the feed meter hits 100%, the nerd bolts for the Tiguan, gets in, and tries to drive off the screen. You have **18 seconds** to disable the Tiguan with Ozempic pens. The Tiguan drives fast toward the exit. Couriers continue to harass.
+If the feed meter hits 100%, the nerd bolts for the Tiguan, gets in, and tries to drive off the screen. You have **8 seconds** to disable the Tiguan with Ozempic pens. The Tiguan pulls out low on the lawn and drives up past you toward the exit. Couriers continue to harass.
 
 - Tiguan disabled in time → switches back to Phase 1 with feed meter reset to 45% as second-wind difficulty.
 - Tiguan escapes → game over: *“He’s gone to a Grill’d in Chadstone. You can’t follow.”*

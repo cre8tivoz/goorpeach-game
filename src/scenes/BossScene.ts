@@ -13,6 +13,7 @@ import { Audio } from '../systems/Audio';
 import { Particles } from '../systems/Particles';
 import { Persistence } from '../systems/Persistence';
 import { ScreenShake } from '../systems/ScreenShake';
+import { getLayout } from '../systems/Layout';
 import type { CourierBrand } from '../types';
 
 type BossPhase = 'feeding' | 'escape';
@@ -25,7 +26,7 @@ type BossPhase = 'feeding' | 'escape';
  * it, and rams couriers to stop deliveries. Drain to 0 to win.
  *
  * Phase 2 (Tiguan escape): if the meter hits 100, the nerd bolts for his Tiguan.
- * The player has 15s to disable it with pens. Succeed → back to feeding at a
+ * The player has 8s to disable it with pens. Succeed → back to feeding at a
  * harder second-wind meter. Fail → game over (he's gone to a Grill'd in Chadstone).
  *
  * Everything is tuned from BOSS in config.ts. The nerd and Tiguan are local
@@ -46,6 +47,8 @@ export class BossScene extends Phaser.Scene {
   private touch!: TouchControls;
   private pauseOverlay!: PauseOverlay;
   private paused = false;
+  /** Scene clock when the pause started, so escape time can be restored on resume. */
+  private pausedAt = 0;
 
   private pens: OzempicPen[] = [];
   /** Inactive pens parked for reuse — pens fire frequently, so pooling avoids GC churn. */
@@ -91,6 +94,7 @@ export class BossScene extends Phaser.Scene {
     this.ammo = BOSS.ammo.start;
     this.over = false;
     this.paused = false;
+    this.pausedAt = 0;
     this.time.timeScale = 1;
     for (const pen of this.pens) pen.destroy();
     for (const pen of this.penPool) pen.destroy();
@@ -111,7 +115,7 @@ export class BossScene extends Phaser.Scene {
       .text(240, 40, 'KEW — THE NERD', { fontFamily: 'Bungee', fontSize: '14px', color: COLOUR_HEX.textDark })
       .setOrigin(0.5);
 
-    // The Nerd — Grok-generated Patagonia-vest boss sprite
+    // The Nerd — one pixel-art sprite; feed/hit/bolt are runtime effects.
     this.nerd = this.add.image(BOSS.nerd.x, BOSS.nerd.y, BOSS.nerd.texture);
     this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
     this.nerd.setOrigin(0.5, 0.5);
@@ -215,9 +219,15 @@ export class BossScene extends Phaser.Scene {
     const next = force ?? !this.paused;
     this.paused = next;
     if (next) {
+      this.pausedAt = this.time.now;
       this.pauseOverlay.show();
       this.time.timeScale = 0;
     } else {
+      // Give the escape deadline back the time spent paused.
+      if (this.pausedAt > 0 && this.phase === 'escape' && this.escapeEndsAt > 0) {
+        this.escapeEndsAt += this.time.now - this.pausedAt;
+      }
+      this.pausedAt = 0;
       this.pauseOverlay.hide();
       this.time.timeScale = 1;
     }
@@ -434,8 +444,36 @@ export class BossScene extends Phaser.Scene {
   private enterEscape(): void {
     this.phase = 'escape';
     const boltY = this.nerd.y;
-    this.nerd.setTexture(BOSS.nerd.textures.bolt);
+    this.tweens.killTweensOf(this.nerd);
+    this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
+    this.nerd.clearTint();
     this.nerd.setVisible(true);
+
+    // Speed lines and a tilt sell the bolt without a second portrait sprite.
+    const speedLines = this.add.graphics().setDepth(1);
+    speedLines.lineStyle(2, COLOURS.caution, 0.7);
+    for (const dx of [-46, -32, 32, 46]) {
+      speedLines.beginPath();
+      speedLines.moveTo(this.nerd.x + dx, boltY + 12);
+      speedLines.lineTo(this.nerd.x + dx, boltY + 46);
+      speedLines.strokePath();
+    }
+    this.tweens.add({
+      targets: speedLines,
+      alpha: 0,
+      y: -18,
+      duration: BOSS.nerd.boltRunMs,
+      onComplete: () => speedLines.destroy(),
+    });
+    this.tweens.add({
+      targets: this.nerd,
+      angle: BOSS.nerd.boltTilt,
+      duration: BOSS.nerd.boltTiltMs,
+      yoyo: true,
+      ease: 'Sine.easeOut',
+    });
     this.tweens.add({
       targets: this.nerd,
       y: boltY - 36,
@@ -445,8 +483,10 @@ export class BossScene extends Phaser.Scene {
       },
     });
 
+    // Fraction of the live viewport width, so the car is on screen in portrait too.
+    const { width } = getLayout();
     this.tiguan = this.add
-      .sprite(this.nerd.x, boltY, BOSS.escape.tiguanTexture)
+      .sprite(width * BOSS.escape.tiguanStartXFrac, BOSS.escape.tiguanStartY, BOSS.escape.tiguanTexture)
       .setScale(BOSS.escape.tiguanScale);
     if (this.anims.exists(BOSS.escape.tiguanAnim)) {
       this.tiguan.play(BOSS.escape.tiguanAnim);
@@ -489,7 +529,10 @@ export class BossScene extends Phaser.Scene {
   private returnToFeeding(): void {
     this.tiguan?.destroy();
     this.tiguan = undefined;
+    this.tweens.killTweensOf(this.nerd);
     this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
     this.nerd.setVisible(true);
     this.nerd.setPosition(BOSS.nerd.x, BOSS.nerd.y);
     this.nerd.clearTint();
@@ -500,12 +543,43 @@ export class BossScene extends Phaser.Scene {
   }
 
   private showNerdState(state: 'feed' | 'hit'): void {
-    const tex = state === 'feed' ? BOSS.nerd.textures.feed : BOSS.nerd.textures.hit;
     const ms = state === 'feed' ? BOSS.nerd.feedFlashMs : BOSS.nerd.hitFlashMs;
-    this.nerd.setTexture(tex);
+
+    // Keep one idle texture and sell the state with tint, scale and angle. This
+    // replaces the old feed/hit/bolt portraits, which did not match the pixel art.
+    this.tweens.killTweensOf(this.nerd);
+    this.nerd.setTexture(BOSS.nerd.textures.idle);
+    this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
+    this.nerd.setAngle(0);
+    this.nerd.clearTint();
+
+    if (state === 'feed') {
+      this.nerd.setTint(COLOURS.caution);
+      this.tweens.add({
+        targets: this.nerd,
+        scaleX: this.nerd.scaleX * BOSS.nerd.feedPulse,
+        scaleY: this.nerd.scaleY * BOSS.nerd.feedPulse,
+        duration: Math.max(BOSS.nerd.feedMinMs, ms / 2),
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      });
+    } else {
+      this.nerd.setTint(COLOURS.magenta);
+      this.tweens.add({
+        targets: this.nerd,
+        angle: BOSS.nerd.hitTilt,
+        duration: Math.max(BOSS.nerd.hitMinMs, ms / 4),
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      });
+    }
+
     this.time.delayedCall(ms, () => {
       if (this.nerd.active && this.phase === 'feeding') {
-        this.nerd.setTexture(BOSS.nerd.textures.idle);
+        this.tweens.killTweensOf(this.nerd);
+        this.nerd.clearTint();
+        this.nerd.setAngle(0);
+        this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
       }
     });
   }

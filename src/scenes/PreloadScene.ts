@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, AUDIO_PATHS, SPRITE_PATHS, SPRITE_SHEETS, ANIMS } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, AUDIO_PATHS, SPRITE_PATHS, SPRITE_SHEETS, ANIMS, TITLE_LOGO } from '../config';
 import { getLayout } from '../systems/Layout';
+import { TitleLogo } from '../ui/TitleLogo';
 
 /**
  * PreloadScene — loads all assets with a real progress bar drawn against the
@@ -89,23 +90,12 @@ export class PreloadScene extends Phaser.Scene {
 
     this.add.rectangle(centerX, centerY, width, height, COLOURS.road).setOrigin(0.5);
 
-    this.add
-      .text(centerX, centerY - height * 0.19, 'DOORPEACH', {
-        fontFamily: 'Bungee',
-        fontSize: '28px',
-        color: COLOUR_HEX.text,
-        align: 'center',
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(centerX, centerY - height * 0.08, 'APOCALYPSE', {
-        fontFamily: 'Bungee',
-        fontSize: '14px',
-        color: COLOUR_HEX.hazard,
-        align: 'center',
-      })
-      .setOrigin(0.5);
+    const narrow = width < TITLE_LOGO.narrowWidth;
+    new TitleLogo(this, centerX, centerY - height * 0.2, {
+      compact: true,
+      fontSize: narrow ? TITLE_LOGO.preload.narrowFontSize : TITLE_LOGO.preload.fontSize,
+      subSize: narrow ? TITLE_LOGO.preload.narrowSubSize : TITLE_LOGO.preload.subSize,
+    });
 
     this.progressBox = this.add.graphics();
     this.progressBox.lineStyle(2, COLOURS.text, 0.9);

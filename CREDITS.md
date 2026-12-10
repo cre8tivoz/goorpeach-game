@@ -13,8 +13,7 @@ and composed for the game) live in `public/sprites/generated/`:
 - Couriers: `courier-scooter-sheet.png`, `courier-ebike-sheet.png`,
   `courier-pushbike-sheet.png`
 - Food bag: `food-bag-sheet.png`
-- The Nerd: `boss-nerd.png`, `boss-nerd-feed.png`, `boss-nerd-hit.png`,
-  `boss-nerd-bolt.png`
+- The Nerd: `boss-nerd.png` (feed, hit and bolt are runtime effects)
 - Tiguan: `tiguan-drive-sheet.png`
 - W-class tram: `tram-body-sheet.png`
 - Tram warning: `tram-warning-lights.png`
@@ -23,6 +22,11 @@ and composed for the game) live in `public/sprites/generated/`:
   `powerup-magpie.png`
 - Landmarks: `landmark-skip-girl.png`, `landmark-vic-market.png`,
   `landmark-mcg.png`, `landmark-kew-mansion.png`
+
+The style pass replaced the blurry placeholder art with hand-drawn pixels: the
+power-up icons, food bag, Ozempic pen, Vic Market awning, tram warning light,
+player turn frames and the Tiguan sheet. All sprites use the same palette,
+1px outline and top-left light. See `docs/VISUAL_STYLE.md`.
 
 No external public sprite packs are included in this repository. The packs in
 `docs/ASSETS.md` are optional reference sources if the generated art is replaced

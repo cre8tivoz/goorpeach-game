@@ -57,6 +57,14 @@ export const FONTS = {
   mono: 'JetBrains Mono', // tabular HUD elements
 } as const;
 
+/** Wordmark sizes — the menu and loading screen share one mark at different sizes. */
+export const TITLE_LOGO = {
+  /** Narrower than this (portrait phones) uses the small sizes. */
+  narrowWidth: 360,
+  menu: { fontSize: 36, subSize: 16, narrowFontSize: 28, narrowSubSize: 11 },
+  preload: { fontSize: 28, subSize: 12, narrowFontSize: 24, narrowSubSize: 10 },
+} as const;
+
 /* -------------------------------------------------------------------------- */
 /* Scene keys — registered in main.ts                                          */
 /* -------------------------------------------------------------------------- */
@@ -98,11 +106,8 @@ export const SPRITE_PATHS = {
   powerupShield: 'sprites/generated/powerup-shield.png',
   powerupMagpie: 'sprites/generated/powerup-magpie.png',
 
-  // Boss arena (Kew) — Nerd state sprites (Tiguan uses tiguanDriveSheet)
+  // Boss arena (Kew) — the idle Nerd sprite; feed/hit/bolt states are runtime effects.
   bossNerd: 'sprites/generated/boss-nerd.png',
-  bossNerdFeed: 'sprites/generated/boss-nerd-feed.png',
-  bossNerdHit: 'sprites/generated/boss-nerd-hit.png',
-  bossNerdBolt: 'sprites/generated/boss-nerd-bolt.png',
   landmarkKewMansion: 'sprites/generated/landmark-kew-mansion.png',
 
   // Suburb landmarks (easter eggs per level)
@@ -129,8 +134,8 @@ export const ANIMS = {
   courierEbikeWobble: { sheet: 'courierEbikeSheet', start: 0, end: 3, rate: 6, repeat: -1 },
   courierPushbikePedal: { sheet: 'courierPushbikeSheet', start: 0, end: 3, rate: 10, repeat: -1 },
   foodBagPulse: { sheet: 'foodBagSheet', start: 0, end: 3, rate: 6, repeat: -1 },
-  playerTurnLeft: { sheet: 'playerTurnLeftSheet', start: 0, end: 4, rate: 14, repeat: 0 },
-  playerTurnRight: { sheet: 'playerTurnRightSheet', start: 0, end: 4, rate: 14, repeat: 0 },
+  playerTurnLeft: { sheet: 'playerTurnLeftSheet', start: 0, end: 3, rate: 14, repeat: 0 },
+  playerTurnRight: { sheet: 'playerTurnRightSheet', start: 0, end: 3, rate: 14, repeat: 0 },
   tramRoll: { sheet: 'tramBodySheet', start: 0, end: 3, rate: 8, repeat: -1 },
   tiguanDrive: { sheet: 'tiguanDriveSheet', start: 0, end: 1, rate: 6, repeat: -1 },
 } as const;
@@ -783,13 +788,17 @@ export const BOSS = {
     texture: 'bossNerd',
     textures: {
       idle: 'bossNerd',
-      feed: 'bossNerdFeed',
-      hit: 'bossNerdHit',
-      bolt: 'bossNerdBolt',
     },
     feedFlashMs: 450,
     hitFlashMs: 220,
     boltRunMs: 380,
+    /** Runtime effect tuning (there are no state portraits). */
+    feedPulse: 1.08,
+    feedMinMs: 80,
+    hitTilt: 4,
+    hitMinMs: 40,
+    boltTilt: -6,
+    boltTiltMs: 120,
   },
   feed: {
     start: 30, // initial feed meter %
@@ -804,12 +813,17 @@ export const BOSS = {
   feeder: { intervalMs: 2100, speed: 68, scale: 0.5, deliverDist: 30 },
   fireCooldown: 260,
   escape: {
-    timeMs: 18000, // 18s to disable the Tiguan
+    /** Phase window; the car crosses the lawn in about this time. */
+    timeMs: 8000,
     tiguanHp: 8, // pen hits to disable
-    tiguanSpeed: 70, // px/s toward the exit
+    /** The Tiguan pulls out low on the right lawn and drives up past the player. */
+    tiguanStartXFrac: 0.62, // fraction of the viewport width, so it fits both layouts
+    tiguanStartY: 215,
+    /** Slow enough to stay on screen and hittable for the full countdown. */
+    tiguanSpeed: 22, // px/s
     tiguanScale: 0.85,
     tiguanTexture: 'tiguanDriveSheet',
     tiguanAnim: 'tiguanDrive',
-    exitY: -50, // off the top = escaped
+    exitY: -50, // off the top = escaped (safety net; the timer ends first)
   },
 } as const;
