@@ -57,6 +57,14 @@ export const FONTS = {
   mono: 'JetBrains Mono', // tabular HUD elements
 } as const;
 
+/** Wordmark sizes — the menu and loading screen share one mark at different sizes. */
+export const TITLE_LOGO = {
+  /** Narrower than this (portrait phones) uses the small sizes. */
+  narrowWidth: 360,
+  menu: { fontSize: 36, subSize: 16, narrowFontSize: 28, narrowSubSize: 11 },
+  preload: { fontSize: 28, subSize: 12, narrowFontSize: 24, narrowSubSize: 10 },
+} as const;
+
 /* -------------------------------------------------------------------------- */
 /* Scene keys — registered in main.ts                                          */
 /* -------------------------------------------------------------------------- */
@@ -773,6 +781,13 @@ export const BOSS = {
     feedFlashMs: 450,
     hitFlashMs: 220,
     boltRunMs: 380,
+    /** Runtime effect tuning (there are no state portraits). */
+    feedPulse: 1.08,
+    feedMinMs: 80,
+    hitTilt: 4,
+    hitMinMs: 40,
+    boltTilt: -6,
+    boltTiltMs: 120,
   },
   feed: {
     start: 30, // initial feed meter %
@@ -791,12 +806,13 @@ export const BOSS = {
     timeMs: 8000,
     tiguanHp: 8, // pen hits to disable
     /** The Tiguan pulls out low on the right lawn and drives up past the player. */
-    tiguanStartX: 360,
+    tiguanStartXFrac: 0.62, // fraction of the viewport width, so it fits both layouts
     tiguanStartY: 215,
-    tiguanSpeed: 33, // px/s toward the exit (about 8s from startY to exitY)
+    /** Slow enough to stay on screen and hittable for the full countdown. */
+    tiguanSpeed: 22, // px/s
     tiguanScale: 0.85,
     tiguanTexture: 'tiguanDriveSheet',
     tiguanAnim: 'tiguanDrive',
-    exitY: -50, // off the top = escaped
+    exitY: -50, // off the top = escaped (safety net; the timer ends first)
   },
 } as const;

@@ -13,6 +13,7 @@ import { Audio } from '../systems/Audio';
 import { Particles } from '../systems/Particles';
 import { Persistence } from '../systems/Persistence';
 import { ScreenShake } from '../systems/ScreenShake';
+import { getLayout } from '../systems/Layout';
 import type { CourierBrand } from '../types';
 
 type BossPhase = 'feeding' | 'escape';
@@ -46,6 +47,8 @@ export class BossScene extends Phaser.Scene {
   private touch!: TouchControls;
   private pauseOverlay!: PauseOverlay;
   private paused = false;
+  /** Scene clock when the pause started, so escape time can be restored on resume. */
+  private pausedAt = 0;
 
   private pens: OzempicPen[] = [];
   /** Inactive pens parked for reuse — pens fire frequently, so pooling avoids GC churn. */
@@ -91,6 +94,7 @@ export class BossScene extends Phaser.Scene {
     this.ammo = BOSS.ammo.start;
     this.over = false;
     this.paused = false;
+    this.pausedAt = 0;
     this.time.timeScale = 1;
     for (const pen of this.pens) pen.destroy();
     for (const pen of this.penPool) pen.destroy();
@@ -215,9 +219,15 @@ export class BossScene extends Phaser.Scene {
     const next = force ?? !this.paused;
     this.paused = next;
     if (next) {
+      this.pausedAt = this.time.now;
       this.pauseOverlay.show();
       this.time.timeScale = 0;
     } else {
+      // Give the escape deadline back the time spent paused.
+      if (this.pausedAt > 0 && this.phase === 'escape' && this.escapeEndsAt > 0) {
+        this.escapeEndsAt += this.time.now - this.pausedAt;
+      }
+      this.pausedAt = 0;
       this.pauseOverlay.hide();
       this.time.timeScale = 1;
     }
@@ -456,7 +466,13 @@ export class BossScene extends Phaser.Scene {
       duration: BOSS.nerd.boltRunMs,
       onComplete: () => speedLines.destroy(),
     });
-    this.tweens.add({ targets: this.nerd, angle: -6, duration: 120, yoyo: true, ease: 'Sine.easeOut' });
+    this.tweens.add({
+      targets: this.nerd,
+      angle: BOSS.nerd.boltTilt,
+      duration: BOSS.nerd.boltTiltMs,
+      yoyo: true,
+      ease: 'Sine.easeOut',
+    });
     this.tweens.add({
       targets: this.nerd,
       y: boltY - 36,
@@ -466,8 +482,10 @@ export class BossScene extends Phaser.Scene {
       },
     });
 
+    // Fraction of the live viewport width, so the car is on screen in portrait too.
+    const { width } = getLayout();
     this.tiguan = this.add
-      .sprite(BOSS.escape.tiguanStartX, BOSS.escape.tiguanStartY, BOSS.escape.tiguanTexture)
+      .sprite(width * BOSS.escape.tiguanStartXFrac, BOSS.escape.tiguanStartY, BOSS.escape.tiguanTexture)
       .setScale(BOSS.escape.tiguanScale);
     if (this.anims.exists(BOSS.escape.tiguanAnim)) {
       this.tiguan.play(BOSS.escape.tiguanAnim);
@@ -538,9 +556,9 @@ export class BossScene extends Phaser.Scene {
       this.nerd.setTint(COLOURS.caution);
       this.tweens.add({
         targets: this.nerd,
-        scaleX: this.nerd.scaleX * 1.08,
-        scaleY: this.nerd.scaleY * 1.08,
-        duration: Math.max(80, ms / 2),
+        scaleX: this.nerd.scaleX * BOSS.nerd.feedPulse,
+        scaleY: this.nerd.scaleY * BOSS.nerd.feedPulse,
+        duration: Math.max(BOSS.nerd.feedMinMs, ms / 2),
         yoyo: true,
         ease: 'Sine.easeOut',
       });
@@ -548,8 +566,8 @@ export class BossScene extends Phaser.Scene {
       this.nerd.setTint(COLOURS.magenta);
       this.tweens.add({
         targets: this.nerd,
-        angle: 4,
-        duration: Math.max(40, ms / 4),
+        angle: BOSS.nerd.hitTilt,
+        duration: Math.max(BOSS.nerd.hitMinMs, ms / 4),
         yoyo: true,
         ease: 'Sine.easeOut',
       });

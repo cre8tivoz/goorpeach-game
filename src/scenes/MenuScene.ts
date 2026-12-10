@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, TITLE_LOGO } from '../config';
 import { Audio } from '../systems/Audio';
 import { Persistence } from '../systems/Persistence';
 import { CrtOverlay } from '../ui/CrtOverlay';
@@ -41,9 +41,10 @@ export class MenuScene extends Phaser.Scene {
     this.drawSkyline();
 
     // Layered wordmark with a hazard rule — same mark as the loading screen.
+    const narrow = width < TITLE_LOGO.narrowWidth;
     new TitleLogo(this, centerX, height * 0.13, {
-      fontSize: width < 360 ? 28 : 36,
-      subSize: width < 360 ? 11 : 16,
+      fontSize: narrow ? TITLE_LOGO.menu.narrowFontSize : TITLE_LOGO.menu.fontSize,
+      subSize: narrow ? TITLE_LOGO.menu.narrowSubSize : TITLE_LOGO.menu.subSize,
     });
 
     // Tagline (dry, Australian, per BRIEF.md) — smaller on narrow/portrait widths
