@@ -8,9 +8,10 @@ options, ordered by how much each moves the "is this high end?" needle.*
 no backend beyond the single `/api/scores` Function, no frameworks, no analytics.
 Everything below fits within that.*
 
-Last updated: 2026-12-09. Status of the base game: campaign, boss, scoreboard,
+Last updated: 2026-12-10. Status of the base game: campaign, boss, scoreboard,
 mobile touch, CRT post-FX, perf pass and installable PWA are implemented and live
-at https://doorpeach-apocolypse.pages.dev. The docs now match the current code.
+at https://doorpeach-apocolypse.pages.dev. Original audio is implemented. The
+docs now match the current code.
 
 ---
 
@@ -18,15 +19,14 @@ at https://doorpeach-apocolypse.pages.dev. The docs now match the current code.
 
 The things a discerning eye clocks first on any web game. Highest leverage.
 
-### 1. Original audio  *(biggest single lever)*
-- Soundtrack/SFX are currently placeholder freesound clips, and several sounds
-  are reused (the same crash plays for hit / pickup / fire — see `AUDIO_PATHS`
-  in `config.ts`).
-- Bespoke late-90s synthwave / chiptune **track per suburb** (Richmond grungy →
-  Kew sinister), distinct punchy one-shots, and **dynamic music** that intensifies
-  near a tram telegraph or the boss.
-- The system work (per-level track switching, a clean SFX map, ducking) can be
-  scaffolded now so better files drop straight in later.
+### 1. Original audio — implemented
+- Six original loops now cover the menu, each suburb and the boss. Each driving
+  level selects its own track in `src/data/levels.ts`.
+- Every cue has its own one-shot: fire, courier crash, boost rev, Tiguan start
+  and fail, boss hit, tram bell, tram impact, heart lost, pickup, victory and
+  game-over stings.
+- Remaining work: a listen test on phone speakers and a final mix pass. Dynamic
+  layers near a tram or the boss are still optional.
 
 ### 2. Cohesive bespoke art
 - Sprites are individually fine but not a *unified* set — they want one palette,
@@ -86,8 +86,8 @@ meaning:
 
 ## Recommended first three (best ratio of "feels high-end" to effort)
 
-1. **Original audio** — needs assets (generate/source + wire), or scaffold the
-   system now.
+1. **Audio mix** — the original set is in. Tune it on phone speakers and add
+   dynamic layers if they earn their keep.
 2. **The juice layer** — hit-stop + transitions + score pop-ups. Pure code,
    buildable immediately.
 3. **Shareable score cards + social preview** — pure code; ideal for spreading a

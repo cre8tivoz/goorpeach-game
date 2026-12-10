@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, BOSS, MESSAGES } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, BOSS, MESSAGES, AUDIO_SFX } from '../config';
 import { OzempicPen } from '../entities/OzempicPen';
 import { Courier } from '../entities/Courier';
 import { ScooterCourier } from '../entities/ScooterCourier';
@@ -420,6 +420,7 @@ export class BossScene extends Phaser.Scene {
         this.releasePen(i);
         this.feed = Math.max(0, this.feed - BOSS.feed.penDrain);
         this.showNerdState('hit');
+        this.playSfx('bossHit', AUDIO_SFX.bossHitVolume);
       }
     }
 
@@ -495,7 +496,7 @@ export class BossScene extends Phaser.Scene {
     this.updateNerdBounds();
     this.feed = BOSS.feed.secondWind; // second-wind difficulty
     this.phase = 'feeding';
-    this.audio?.playCourierCrash(0.8);
+    this.playSfx('tiguanFail', AUDIO_SFX.tiguanFailVolume);
   }
 
   private showNerdState(state: 'feed' | 'hit'): void {

@@ -20,6 +20,7 @@ export const LEVELS: LevelConfig[] = [
     name: 'Richmond',
     durationMs: 45000,
     scrollSpeed: 155,
+    music: 'richmondLoop',
     courierWaves: [
       { triggerMs: 2500, spawns: [{ brand: 'GoorPeach' }] },
       { triggerMs: 6500, spawns: [{ brand: 'GoorPeach' }, { brand: 'GorgeRush' }] },
@@ -46,6 +47,7 @@ export const LEVELS: LevelConfig[] = [
     name: 'Fitzroy',
     durationMs: 45000,
     scrollSpeed: 175,
+    music: 'fitzroyLoop',
     courierWaves: [
       { triggerMs: 2000, spawns: [{ brand: 'GorgeRush' }, { brand: 'GorgeRush' }] },
       { triggerMs: 6000, spawns: [{ brand: 'GoorPeach' }, { brand: 'ChewSnog' }] },
@@ -74,6 +76,7 @@ export const LEVELS: LevelConfig[] = [
     name: 'Collingwood',
     durationMs: 45000,
     scrollSpeed: 195,
+    music: 'collingwoodLoop',
     courierWaves: [
       { triggerMs: 2000, spawns: [{ brand: 'GoorPeach' }, { brand: 'GoorPeach' }] },
       { triggerMs: 5500, spawns: [{ brand: 'GoorPeach' }, { brand: 'ChewSnog' }, { brand: 'GoorPeach' }] },
@@ -102,6 +105,7 @@ export const LEVELS: LevelConfig[] = [
     name: 'Approaching Kew',
     durationMs: 45000,
     scrollSpeed: 220,
+    music: 'kewLoop',
     courierWaves: [
       { triggerMs: 1500, spawns: [{ brand: 'GoorPeach' }, { brand: 'ChewSnog' }] },
       { triggerMs: 5000, spawns: [{ brand: 'GoorPeach' }, { brand: 'GoorPeach' }, { brand: 'ChewSnog' }] },

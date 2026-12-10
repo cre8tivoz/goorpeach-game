@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS, AUDIO_SFX } from '../config';
 import { getLayout } from '../systems/Layout';
 import { LEVELS } from '../data/levels';
 import { PlayerCar } from '../entities/PlayerCar';
@@ -148,7 +148,7 @@ export class DriveScene extends Phaser.Scene {
       onMuteToggle: () => {
         const muted = this.audio?.toggleMute() ?? false;
         if (muted) this.audio?.stopMusic();
-        else this.playMusic('drivingLoopA');
+        else this.playMusic(this.levelData.music);
       },
     });
 
@@ -158,7 +158,7 @@ export class DriveScene extends Phaser.Scene {
       this.audio.setMusicVolume(settings.musicVolume);
       this.audio.setSfxVolume(settings.soundVolume);
     }
-    this.playMusic('drivingLoopA');
+    this.playMusic(this.levelData.music);
 
     new CrtOverlay(this);
     this.addPauseButton();
@@ -206,7 +206,7 @@ export class DriveScene extends Phaser.Scene {
       } else if (ev.key === 'm' || ev.key === 'M') {
         const muted = this.audio?.toggleMute() ?? false;
         if (muted) this.audio?.stopMusic();
-        else this.playMusic('drivingLoopA');
+        else this.playMusic(this.levelData.music);
         this.pauseOverlay.show(); // Refresh mute label
       }
     });
@@ -487,6 +487,7 @@ export class DriveScene extends Phaser.Scene {
         break;
       case 'boost':
         this.player.applyBoost(POWERUP.boost.durationMs);
+        this.playSfx('engineRev', AUDIO_SFX.boostVolume);
         break;
       case 'shield':
         this.player.applyShield();
@@ -509,14 +510,13 @@ export class DriveScene extends Phaser.Scene {
     return layout.player.cruiseY - TRAM.crossAheadOffset;
   }
 
-  /** Tram body crosses — ding first, then duck driving music under it. */
+  /** Tram body crosses — duck driving music under the bell already ringing. */
   private arriveTram(warning: TramWarning, direction: TramDirection, crossY: number): void {
     if (!this.scene.isActive() || this.endingRun) return;
     const idx = this.tramWarnings.indexOf(warning);
     if (idx >= 0) this.tramWarnings.splice(idx, 1);
     warning.destroy();
     this.trams.push(new Tram(this, direction, crossY));
-    this.audio?.playTramBell(1.0);
     this.time.delayedCall(TRAM.duckDelayMs, () => {
       if (!this.endingRun) this.audio?.duck(TRAM.duckFactor, TRAM.duckRestoreMs);
     });
@@ -672,7 +672,7 @@ export class DriveScene extends Phaser.Scene {
     }
   }
 
-  private playMusic(key: 'drivingLoopA'): void {
+  private playMusic(key: Parameters<Audio['playMusic']>[0]): void {
     if (!this.audio || this.audio.isMuted) return;
     try {
       this.audio.playMusic(key);

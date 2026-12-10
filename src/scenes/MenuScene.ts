@@ -92,6 +92,7 @@ export class MenuScene extends Phaser.Scene {
       if (this.audio) {
         const nowMuted = this.audio.toggleMute();
         muteBtn.setText(nowMuted ? 'M' : '♫');
+        if (!nowMuted) this.audio.playMusicSafe('menuLoop');
         announce(nowMuted ? 'Audio muted' : 'Audio unmuted');
       }
     };
@@ -147,6 +148,8 @@ export class MenuScene extends Phaser.Scene {
     if (existing) {
       this.audio = existing;
       this.statusText.setText('audio ready — tap START to drive');
+      // Returning from a run or a menu screen: bring the title loop back.
+      if (!this.audio.isMuted) this.audio.playMusicSafe('menuLoop');
     }
 
     announce('Main Menu: Press 1 or Start to drive, 2 for Level Select, 3 for High Scores, 4 for Settings, 5 for Credits');
@@ -276,7 +279,7 @@ export class MenuScene extends Phaser.Scene {
     const settings = Persistence.getSettings();
     this.audio.setMusicVolume(settings.musicVolume);
     this.audio.setSfxVolume(settings.soundVolume);
-    this.audio.playMusic('menuLoop');
+    this.audio.stopMusic();
 
     // Make the audio manager available to subsequent scenes (Drive, Boss, etc.)
     this.registry.set('audio', this.audio);
@@ -285,8 +288,7 @@ export class MenuScene extends Phaser.Scene {
     this.statusText.setColor(COLOUR_HEX.bile);
 
     // Per working pattern, next is DriveScene level 1 (Richmond) — even if still stub.
-    // Music will continue because the Audio instance is on the registry and the
-    // underlying WebAudio context is now running.
+    // DriveScene selects the per-level track through the shared Audio instance.
     this.time.delayedCall(280, () => {
       this.scene.start(SCENES.Drive);
     });

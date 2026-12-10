@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SCENES, COLOURS, COLOUR_HEX, LEADERBOARD } from '../config';
 import { Scoreboard } from '../systems/Scoreboard';
+import { Audio } from '../systems/Audio';
 import { getLayout } from '../systems/Layout';
 import { CrtOverlay } from '../ui/CrtOverlay';
 import type { ScoreEntry } from '../types';
@@ -47,6 +48,9 @@ export class ScoreboardScene extends Phaser.Scene {
 
   create(): void {
     const { width, height, centerX, centerY } = getLayout();
+    // Optional music: a missing track must not stop the board from loading.
+    const audio = this.registry.get('audio') as Audio | undefined;
+    if (audio) audio.playMusicSafe('menuLoop');
     new CrtOverlay(this);
     this.add.rectangle(centerX, centerY, width, height, COLOURS.textDark).setOrigin(0.5);
     this.add

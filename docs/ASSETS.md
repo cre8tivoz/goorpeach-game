@@ -8,8 +8,9 @@
   `public/sprites/generated/`. They load through `SPRITE_PATHS` and
   `SPRITE_SHEETS` in `src/config.ts`.
 - **Road:** drawn procedurally in `DriveScene`. No road tileset is in use.
-- **Audio:** placeholder freesound and Pixabay files live in `public/audio/`.
-  Several SFX reuse the same trimmed crash clip. See `public/audio/README.md`.
+- **Audio:** original synthesized audio lives in `public/audio/`: six loops
+  (menu, four suburbs, boss) and twelve distinct one-shots. No third-party
+  samples. See `public/audio/README.md`.
 - **Not in the repo:** the Path B public sprite packs below. They are optional
   sources, not current files.
 - **Remaining art work:** a cohesion pass across the generated sprites. See
@@ -156,24 +157,33 @@ Use the exact Midjourney/Sora/DALL-E prompt template in the "Path A — Generate
 
 ## Sound list
 
-|Asset              |Source                         |Duration       |Notes                                   |
-|-------------------|-------------------------------|---------------|----------------------------------------|
-|Menu loop          |Pixabay “synth menacing loop”  |60–90s loopable|Slightly off-kilter, never resolves     |
-|Driving loop A     |Pixabay “driving game loop”    |60s            |Reused: Richmond + Fitzroy              |
-|Driving loop B     |Pixabay “driving game loop”    |60s            |Reused: Collingwood + Kew approach      |
-|Boss loop          |Pixabay “boss battle synth”    |90s loop       |Heavier, stupider, more bass            |
-|Ozempic pen fire   |freesound “laser short”        |<0.5s          |Soft, not aggressive                    |
-|Courier crash      |freesound “comedic crash”      |<1s            |Cartoony, not painful                   |
-|Engine rev         |freesound “car engine v6”      |<2s            |Plays on level start                    |
-|Tiguan diesel start|freesound “diesel engine start”|<2s            |Plays on boss Phase 2 entry             |
-|Tram approach bell |freesound “tram bell ding ding”|1.5s           |Telegraph warning; rings across the window|
-|Tram impact        |freesound “metal crash heavy”  |1s             |Plays once on instant-death collision   |
-|Heart lost         |freesound “low thud”           |<0.5s          |Muted, regretful                        |
-|Power-up pickup    |freesound “pickup chime”       |<0.5s          |Cheerful but brief                      |
-|Victory sting      |freesound “victory fanfare”    |2–3s           |Synth, not orchestral                   |
-|Game over sting    |freesound “defeat sad trombone”|2–3s           |Lean into the joke                      |
+All current audio is original synthesized work. The set now covers the target
+list: one loop per suburb, a separate boss loop, and a distinct one-shot for
+each action. See `public/audio/README.md` for the current map.
 
-The current build uses placeholder freesound files. The table above is the target list; see `public/audio/README.md` for the current map and reuse. Check the licence for each file and record it in `CREDITS.md`.
+|Asset              |Current file                   |Duration       |Notes                                   |
+|-------------------|-------------------------------|---------------|----------------------------------------|
+|Menu loop          |`music-menu.mp3`               |20.9s          |Sparse, menacing, 92 BPM                |
+|Richmond loop      |`music-richmond.mp3`           |31.0s          |Grungy minor, 124 BPM                   |
+|Fitzroy loop       |`music-fitzroy.mp3`            |30.0s          |Brighter square lead, 128 BPM           |
+|Collingwood loop   |`music-collingwood.mp3`        |28.3s          |Driving four-on-floor, 136 BPM          |
+|Kew approach loop  |`music-kew.mp3`                |26.7s          |Tense, faster, 144 BPM                  |
+|Boss loop          |`music-boss.mp3`               |25.3s          |Heavy bass and kick, 152 BPM            |
+|Ozempic pen fire   |`sfx-ozempic-fire.mp3`         |0.29s          |Short descending pew                   |
+|Courier crash      |`sfx-courier-crash.mp3`        |0.68s          |Cartoony crunch                         |
+|Engine rev         |`sfx-engine-rev.mp3`           |0.99s          |Plays on boost pickup                   |
+|Tiguan diesel start|`sfx-tiguan-start.mp3`         |1.15s          |Plays on boss Phase 2 entry             |
+|Tiguan fail        |`sfx-tiguan-fail.mp3`          |0.99s          |Plays when the Tiguan is disabled       |
+|Boss hit           |`sfx-boss-hit.mp3`             |0.37s          |Plays when a pen hits The Nerd          |
+|Tram approach bell |`sfx-tram-bell.mp3`            |1.75s          |Two-ding telegraph cue                  |
+|Tram impact        |`sfx-tram-impact.mp3`          |1.33s          |Plays once on instant-death collision   |
+|Heart lost         |`sfx-heart-lost.mp3`           |0.63s          |Low thud and a small drop               |
+|Power-up pickup    |`sfx-powerup-pickup.mp3`       |0.60s          |Rising four-note chime                  |
+|Victory sting      |`sfx-victory-sting.mp3`        |1.75s          |Rising synth fanfare                    |
+|Game over sting    |`sfx-gameover-sting.mp3`       |1.75s          |Descending minor phrase                 |
+
+The remaining audio work is a real-device listen test and a final mix pass. Keep
+any replacement source and licence in `CREDITS.md`.
 
 -----
 
@@ -191,7 +201,7 @@ Two Google Fonts. Load via `<link>` in `index.html`.
 Most of the sprite list is now generated and wired in. The remaining order is:
 
 1. Cohesion pass on the generated sprites: one palette, one outline weight, one lighting angle
-1. Original audio: per-suburb tracks, distinct one-shots, dynamic music near trams and the boss
+1. A listen test of the audio on phone speakers and a final mix pass
 1. Any missing animation states found in a browser playtest
 
 There is no road tileset in the current build. The road is drawn procedurally.
@@ -200,7 +210,8 @@ There is no road tileset in the current build. The road is drawn procedurally.
 
 ## Licensing notes
 
-- **Pixabay audio:** CC0, free for commercial, no attribution required
+- **Original audio:** made for this project; no external licence or attribution
+- **Pixabay audio:** CC0, free for commercial, no attribution required (optional replacement source)
 - **freesound:** check per-file licence (most are CC0, some are CC-BY which needs attribution)
 - **itch.io packs:** check per-pack — usually CC0 or “free for commercial with credit”
 - **Generated assets** (Midjourney / Sora / DALL-E): check the platform’s commercial terms per your subscription tier. Most paid tiers allow commercial use.
