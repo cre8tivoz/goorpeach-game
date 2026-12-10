@@ -837,6 +837,8 @@ export interface BossLayout {
   hud: { x: number; y: number; w: number; statusY: number };
   /** Tiguan pull-out point + climb speed; both tuned so it stays hittable for the full countdown. */
   tiguan: { startY: number; speed: number };
+  /** Pause button top-left corner, placed clear of the title band. */
+  pauseButton: { x: number; y: number };
 }
 
 export const BOSS_LAYOUT: { landscape: BossLayout; portrait: BossLayout } = {
@@ -849,6 +851,7 @@ export const BOSS_LAYOUT: { landscape: BossLayout; portrait: BossLayout } = {
     mansion: { x: 240, y: 70, w: 320, h: 120 },
     hud: { x: 90, y: 245, w: 300, statusY: 258 },
     tiguan: { startY: 215, speed: 22 },
+    pauseButton: { x: 16, y: 14 },
   },
   portrait: {
     arena: { x: 16, y: 150, w: 238, h: 265 },
@@ -859,5 +862,7 @@ export const BOSS_LAYOUT: { landscape: BossLayout; portrait: BossLayout } = {
     mansion: { x: 135, y: 110, w: 250, h: 88 },
     hud: { x: 30, y: 438, w: 210, statusY: 458 },
     tiguan: { startY: 400, speed: 33 },
+    // The band runs the full width at y 25–55, so the button sits below it.
+    pauseButton: { x: 220, y: 58 },
   },
 };

@@ -207,8 +207,9 @@ export class BossScene extends Phaser.Scene {
   }
 
   private addPauseButton(): void {
+    const pos = this.layout.pauseButton;
     const btn = this.add
-      .text(16, 14, 'II', {
+      .text(pos.x, pos.y, 'II', {
         fontFamily: 'Bungee',
         fontSize: '12px',
         color: COLOUR_HEX.text,
