@@ -25,7 +25,7 @@ type BossPhase = 'feeding' | 'escape';
  * it, and rams couriers to stop deliveries. Drain to 0 to win.
  *
  * Phase 2 (Tiguan escape): if the meter hits 100, the nerd bolts for his Tiguan.
- * The player has 15s to disable it with pens. Succeed → back to feeding at a
+ * The player has 8s to disable it with pens. Succeed → back to feeding at a
  * harder second-wind meter. Fail → game over (he's gone to a Grill'd in Chadstone).
  *
  * Everything is tuned from BOSS in config.ts. The nerd and Tiguan are local
@@ -467,7 +467,7 @@ export class BossScene extends Phaser.Scene {
     });
 
     this.tiguan = this.add
-      .sprite(this.nerd.x, boltY, BOSS.escape.tiguanTexture)
+      .sprite(BOSS.escape.tiguanStartX, BOSS.escape.tiguanStartY, BOSS.escape.tiguanTexture)
       .setScale(BOSS.escape.tiguanScale);
     if (this.anims.exists(BOSS.escape.tiguanAnim)) {
       this.tiguan.play(BOSS.escape.tiguanAnim);

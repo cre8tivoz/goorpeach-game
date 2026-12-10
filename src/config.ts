@@ -787,9 +787,13 @@ export const BOSS = {
   feeder: { intervalMs: 2100, speed: 68, scale: 0.5, deliverDist: 30 },
   fireCooldown: 260,
   escape: {
-    timeMs: 18000, // 18s to disable the Tiguan
+    /** Phase window; the car crosses the lawn in about this time. */
+    timeMs: 8000,
     tiguanHp: 8, // pen hits to disable
-    tiguanSpeed: 70, // px/s toward the exit
+    /** The Tiguan pulls out low on the right lawn and drives up past the player. */
+    tiguanStartX: 360,
+    tiguanStartY: 215,
+    tiguanSpeed: 33, // px/s toward the exit (about 8s from startY to exitY)
     tiguanScale: 0.85,
     tiguanTexture: 'tiguanDriveSheet',
     tiguanAnim: 'tiguanDrive',
