@@ -37,10 +37,10 @@ A single-page browser game. Static HTML / JS. Built with Phaser 3 + TypeScript +
 - Global high-score backend — Cloudflare D1 + `/api/scores` Pages Function
 - `scripts/playtest.mjs` — Playwright smoke test for menu → drive → pause → Level Select, Settings, High Scores and Credits
 
-**Assets:** generated pixel-art sprites and animation sheets live in `public/sprites/generated`. Audio samples live in `public/audio`; several sound effects still reuse the same trimmed clip. Full attribution is in `CREDITS.md`.
+**Assets:** generated pixel-art sprites and animation sheets live in `public/sprites/generated`. Original synthesized audio lives in `public/audio`; each driving level selects its own track, and every sound effect has its own file. Full attribution is in `CREDITS.md`.
 
 **Optional polish:** `docs/ROADMAP.md` is the backlog. The highest-value items are:
-- Audio — a bespoke track per suburb, distinct one-shots, and dynamic music near a tram or the boss
+- Audio mix — a listen test on real devices and a final level pass
 - Game feel — hit-stop, scene transitions, score pop-ups, combos and near-miss rewards
 - Share and depth — a shareable score card, a daily challenge and unlockables
 - Art cohesion — one palette and outline weight across every sprite

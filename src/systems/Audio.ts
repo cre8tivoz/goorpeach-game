@@ -15,6 +15,9 @@ const TIMED_ONE_SHOTS: Partial<Record<SfxKey, number>> = {
   gameoverSting: AUDIO_SFX.gameoverStingMaxMs,
   victorySting: AUDIO_SFX.victoryStingMaxMs,
   tiguanStart: AUDIO_SFX.tiguanStartMaxMs,
+  tiguanFail: AUDIO_SFX.tiguanFailMaxMs,
+  bossHit: AUDIO_SFX.bossHitMaxMs,
+  engineRev: AUDIO_SFX.engineRevMaxMs,
   courierCrash: AUDIO_SFX.courierCrashMaxMs,
   tramBell: AUDIO_SFX.tramBellMaxMs,
   tramImpact: AUDIO_SFX.tramImpactMaxMs,
@@ -48,6 +51,8 @@ export class Audio {
 
   playMusic(key: SfxKey, opts: { volume?: number; loop?: boolean } = {}): void {
     if (this.muted) return;
+    // Returning to a scene must not restart its track. Keep the existing loop.
+    if (this.currentMusicKey === key && this.music?.isPlaying) return;
     this.stopMusic();
     const audioKey = key as string;
     this.music = this.soundManager.add(audioKey, {

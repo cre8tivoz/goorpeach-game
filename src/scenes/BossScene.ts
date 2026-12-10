@@ -420,6 +420,7 @@ export class BossScene extends Phaser.Scene {
         this.releasePen(i);
         this.feed = Math.max(0, this.feed - BOSS.feed.penDrain);
         this.showNerdState('hit');
+        this.playSfx('bossHit', 0.7);
       }
     }
 
@@ -495,7 +496,7 @@ export class BossScene extends Phaser.Scene {
     this.updateNerdBounds();
     this.feed = BOSS.feed.secondWind; // second-wind difficulty
     this.phase = 'feeding';
-    this.audio?.playCourierCrash(0.8);
+    this.playSfx('tiguanFail', 0.85);
   }
 
   private showNerdState(state: 'feed' | 'hit'): void {

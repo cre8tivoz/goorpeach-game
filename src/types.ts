@@ -11,6 +11,9 @@ export type CourierBrand = 'GoorPeach' | 'ChewSnog' | 'GorgeRush';
 /** Power-up kinds (fixed spawns, no RNG — see docs/BRIEF.md). */
 export type PowerUpKind = 'ammo' | 'boost' | 'shield' | 'magpie';
 
+/** Music keys for the four driving levels (paths live in config.ts). */
+export type LevelMusic = 'richmondLoop' | 'fitzroyLoop' | 'collingwoodLoop' | 'kewLoop';
+
 /**
  * Per-frame steering intent. The scene merges keyboard and touch into this, so
  * entities never branch on input source (CLAUDE.md rule 5).
@@ -55,6 +58,8 @@ export interface LevelConfig {
   name: string;
   durationMs: number;
   scrollSpeed: number;
+  /** Per-level soundtrack key (AUDIO_PATHS in config.ts). */
+  music: LevelMusic;
   courierWaves: CourierWave[];
   powerUpSpawns: PowerUpSpawn[];
   /** Fixed tram spawn times (ms into level) — predictable per docs/BRIEF.md. */

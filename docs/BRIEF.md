@@ -130,15 +130,15 @@ Feed meter empties in Phase 1. Nerd flops backward. Victory card, then the score
 
 ## Sound
 
-*Current build: placeholder audio. The list below is the target; see
-`public/audio/README.md` for the current files and reuse.*
+*Current build: original synthesized audio. No third-party samples.*
 
-- Menu loop — synth-y, slightly menacing
-- Driving loop — faster, percussive (two variants, reused across the four suburbs)
-- Boss loop — heavy and stupid
-- SFX — Ozempic shoot, courier crash (comedic), engine rev, Tiguan engine start (Phase 2), heart lost, power-up pickup, victory sting, defeat sting
+- Menu loop — sparse, synth-y, slightly menacing
+- Driving loops — one faster, percussive track per suburb (Richmond → Kew)
+- Boss loop — heavy and stupid, more bass
+- SFX — Ozempic shoot, courier crash (comedic), engine rev, Tiguan start and fail, boss hit, tram bell, tram impact, heart lost, power-up pickup, victory sting, defeat sting
 
-Target sources are royalty-free Pixabay / freesound files. Full list in `ASSETS.md`.
+Each driving level selects its track in `src/data/levels.ts`. The full audio map
+is in `public/audio/README.md`; the remaining task is a listen test and mix pass.
 
 -----
 

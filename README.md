@@ -54,9 +54,12 @@ The full game is implemented in code:
   manifest.
 
 The game is complete for the scope in `docs/BRIEF.md`. Optional polish and
-"high end" ideas are listed in `docs/ROADMAP.md`. Placeholder audio is the
-largest remaining gap: several sound effects reuse the same trimmed crash clip,
-and `drivingLoopB` is loaded but unused (see `AUDIO_PATHS` in `src/config.ts`).
+"high end" ideas are listed in `docs/ROADMAP.md`.
+
+Audio is original: six synth loops (menu, one per suburb, and the boss) and
+twelve distinct sound effects. Each driving level selects its own track from
+`src/data/levels.ts`. The remaining audio work is a listen test on real devices
+and a final mix pass. Visual cohesion is the next optional polish item.
 
 ## Verify
 

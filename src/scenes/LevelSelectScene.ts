@@ -21,6 +21,8 @@ export class LevelSelectScene extends Phaser.Scene {
 
   create(): void {
     const { width, height, centerX, centerY } = getLayout();
+    const audio = this.registry.get('audio') as Audio | undefined;
+    if (audio && !audio.isMuted) audio.playMusic('menuLoop');
     new CrtOverlay(this);
     this.add.rectangle(centerX, centerY, width, height, COLOURS.road).setOrigin(0.5);
     this.add

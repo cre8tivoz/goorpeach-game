@@ -77,8 +77,8 @@ export const SCENES = {
 
 /* -------------------------------------------------------------------------- */
 /* Asset paths (relative to /public) — see docs/ASSETS.md for full list        */
-/* and recommended production order. Use chunky low-res GTA-1 style.           */
-/* Coloured rects / graphics as placeholders until real PNGs + audio land.     */
+/* and production notes. Use chunky low-res GTA-1 style.                       */
+/* Audio paths are original loops/one-shots; never reuse a loop as a hit.      */
 /* -------------------------------------------------------------------------- */
 
 export const SPRITE_PATHS = {
@@ -136,40 +136,47 @@ export const ANIMS = {
 } as const;
 
 export const AUDIO_PATHS = {
-  // Real audio dumped by user (from freesound / similar sources)
-  menuLoop: 'audio/zec53-sci-fi-and-menacing-synth-drums-loop-371304.mp3',
-  drivingLoopA: 'audio/freesound_community-video-game-music-loop-27629.mp3',
-  drivingLoopB: 'audio/freesounds123-car-engine-335601.mp3',
-  bossLoop: 'audio/freesound_community-video-game-music-loop-27629.mp3', // reuse for now
+  // Original synthesised soundtrack — one loop for the menu, each suburb and the boss.
+  menuLoop: 'audio/music-menu.mp3',
+  richmondLoop: 'audio/music-richmond.mp3',
+  fitzroyLoop: 'audio/music-fitzroy.mp3',
+  collingwoodLoop: 'audio/music-collingwood.mp3',
+  kewLoop: 'audio/music-kew.mp3',
+  bossLoop: 'audio/music-boss.mp3',
 
-  // SFX — short trimmed clips only; never reuse loop/music files as one-shots (they stack/double).
-  ozempicFire: 'audio/courier-crash-trimmed.mp3', // short pew (was engine loop — stacked every 280ms fire)
-  courierCrash: 'audio/courier-crash-trimmed.mp3',
-  engineRev: 'audio/freesounds123-car-engine-335601.mp3', // reserved for future boost sfx
-  tiguanStart: 'audio/courier-crash-trimmed.mp3', // boss phase sting — short, not engine loop
-  tramBell: 'audio/tram-bell-trimmed.mp3',
-  tramImpact: 'audio/freesound_community-large-crash-with-cataiff-14490.mp3',
-  heartLost: 'audio/courier-crash-trimmed.mp3', // short thud (was engine loop doubling under music)
-  powerupPickup: 'audio/courier-crash-trimmed.mp3', // short blip — never reuse tram bell
-  victorySting: 'audio/courier-crash-trimmed.mp3',
-  gameoverSting: 'audio/courier-crash-trimmed.mp3',
+  // Original one-shots — each cue has its own file. Never reuse a loop as a hit.
+  ozempicFire: 'audio/sfx-ozempic-fire.mp3',
+  courierCrash: 'audio/sfx-courier-crash.mp3',
+  engineRev: 'audio/sfx-engine-rev.mp3',
+  tiguanStart: 'audio/sfx-tiguan-start.mp3',
+  tiguanFail: 'audio/sfx-tiguan-fail.mp3',
+  bossHit: 'audio/sfx-boss-hit.mp3',
+  tramBell: 'audio/sfx-tram-bell.mp3',
+  tramImpact: 'audio/sfx-tram-impact.mp3',
+  heartLost: 'audio/sfx-heart-lost.mp3',
+  powerupPickup: 'audio/sfx-powerup-pickup.mp3',
+  victorySting: 'audio/sfx-victory-sting.mp3',
+  gameoverSting: 'audio/sfx-gameover-sting.mp3',
 } as const;
 
 /** SFX timing — trim long samples so they do not stack or block the next cue. */
 export const AUDIO_SFX = {
-  /** Trimmed tram asset starts at the ding — no seek needed. */
+  /** The bell file starts at the first ding — no seek needed. */
   tramBellSeekSec: 0,
-  tramBellMaxMs: 1400,
+  tramBellMaxMs: 1700,
   tramBellVolume: 1.0,
-  courierCrashMaxMs: 1200,
+  courierCrashMaxMs: 700,
   courierCrashSeekSec: 0,
-  /** One-shot caps — prevent long/loop sources stacking (ozempic fire cooldown is 280ms). */
-  ozempicFireMaxMs: 260,
-  heartLostMaxMs: 500,
-  powerupPickupMaxMs: 700,
-  gameoverStingMaxMs: 1500,
-  victoryStingMaxMs: 1200,
-  tiguanStartMaxMs: 800,
+  /** One-shot caps — prevent a cue from running past its usable tail. */
+  ozempicFireMaxMs: 240,
+  heartLostMaxMs: 650,
+  powerupPickupMaxMs: 600,
+  gameoverStingMaxMs: 1750,
+  victoryStingMaxMs: 1750,
+  tiguanStartMaxMs: 1100,
+  tiguanFailMaxMs: 1000,
+  bossHitMaxMs: 380,
+  engineRevMaxMs: 1000,
   tramImpactMaxMs: 1400,
 } as const;
 
@@ -726,8 +733,8 @@ export const TRAM_WARN = {
   labelColour: COLOUR_HEX.caution,
   labelSize: '11px',
   labelOffsetY: 24, // px above the cross line
-  /** Ring the bell this many times across the telegraph, plus a haptic buzz. */
-  bellRings: 2,
+  /** Play the bell cue across the telegraph, plus a haptic buzz. The file has two dings. */
+  bellRings: 1,
   bellVolume: 1,
   vibrateMs: 70, // navigator.vibrate on touch devices
   depth: 7, // above road, below couriers/player

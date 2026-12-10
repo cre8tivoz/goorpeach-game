@@ -1,7 +1,7 @@
 # Credits
 
 Asset attribution log for DoorPeach Apocalypse. Keep it current. See
-`docs/ASSETS.md` for the target list and `docs/ROADMAP.md` for the audio backlog.
+`docs/ASSETS.md` for the target list and `docs/ROADMAP.md` for the polish backlog.
 
 ## Sprites
 
@@ -30,22 +30,35 @@ later.
 
 ## Audio
 
-Current files in `public/audio/`:
+All soundtrack loops and sound effects in `public/audio/` are original audio
+synthesised for DoorPeach Apocalypse. No third-party samples are used.
 
-- `zec53-sci-fi-and-menacing-synth-drums-loop-371304.mp3` → `menuLoop`
-- `freesound_community-video-game-music-loop-27629.mp3` → `drivingLoopA` and
-  `bossLoop` (the boss currently reuses a driving loop)
-- `freesounds123-car-engine-335601.mp3` → `drivingLoopB` and `engineRev` (both
-  loaded but unused in the current build)
-- `courier-crash-trimmed.mp3` → `ozempicFire`, `courierCrash`, `tiguanStart`,
-  `heartLost`, `powerupPickup`, `victorySting` and `gameoverSting`
-- `tram-bell-trimmed.mp3` → `tramBell`
-- `freesound_community-large-crash-with-cataiff-14490.mp3` → `tramImpact`
+Soundtrack:
 
-The source is freesound community samples, as the filenames record. Verify the
-licence for each file before release. Pixabay is the preferred source for
-replacement audio (CC0). The current sound set is placeholder audio; see
-`public/audio/README.md`.
+- `music-menu.mp3` → `menuLoop`
+- `music-richmond.mp3` → `richmondLoop`
+- `music-fitzroy.mp3` → `fitzroyLoop`
+- `music-collingwood.mp3` → `collingwoodLoop`
+- `music-kew.mp3` → `kewLoop`
+- `music-boss.mp3` → `bossLoop`
+
+Sound effects:
+
+- `sfx-ozempic-fire.mp3` → `ozempicFire`
+- `sfx-courier-crash.mp3` → `courierCrash`
+- `sfx-engine-rev.mp3` → `engineRev`
+- `sfx-tiguan-start.mp3` → `tiguanStart`
+- `sfx-tiguan-fail.mp3` → `tiguanFail`
+- `sfx-boss-hit.mp3` → `bossHit`
+- `sfx-tram-bell.mp3` → `tramBell`
+- `sfx-tram-impact.mp3` → `tramImpact`
+- `sfx-heart-lost.mp3` → `heartLost`
+- `sfx-powerup-pickup.mp3` → `powerupPickup`
+- `sfx-victory-sting.mp3` → `victorySting`
+- `sfx-gameover-sting.mp3` → `gameoverSting`
+
+The old freesound placeholder files were removed in the audio pass. See
+`public/audio/README.md` for the full map.
 
 ## Fonts
 
