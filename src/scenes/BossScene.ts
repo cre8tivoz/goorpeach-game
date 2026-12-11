@@ -219,6 +219,10 @@ export class BossScene extends Phaser.Scene {
       .setPadding(4, 6, 4, 6)
       .setDepth(5000)
       .setInteractive({ useHandCursor: true });
+    // The button overlaps the portrait fire zone. Keep its press out of scene input.
+    btn.on('pointerdown', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      event.stopPropagation();
+    });
     btn.on('pointerover', () => btn.setColor(COLOUR_HEX.cyan));
     btn.on('pointerout', () => btn.setColor(COLOUR_HEX.text));
     btn.on('pointerup', () => this.togglePause());
@@ -227,6 +231,8 @@ export class BossScene extends Phaser.Scene {
   private togglePause(force?: boolean): void {
     if (this.over) return;
     const next = force ?? !this.paused;
+    // Discard shots buffered before pausing or from taps on the pause overlay.
+    this.touch.consumeFire();
     this.paused = next;
     if (next) {
       this.pausedAt = this.time.now;
