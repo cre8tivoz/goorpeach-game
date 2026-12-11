@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, BOSS, MESSAGES, AUDIO_SFX } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, BOSS, BOSS_LAYOUT, MESSAGES, AUDIO_SFX, type BossLayout } from '../config';
 import { OzempicPen } from '../entities/OzempicPen';
 import { Courier } from '../entities/Courier';
 import { ScooterCourier } from '../entities/ScooterCourier';
@@ -49,6 +49,10 @@ export class BossScene extends Phaser.Scene {
   private paused = false;
   /** Scene clock when the pause started, so escape time can be restored on resume. */
   private pausedAt = 0;
+  /** Active-band geometry: title, HUD, mansion, arena, nerd, player and Tiguan. */
+  private layout: BossLayout = BOSS_LAYOUT.landscape;
+  /** Pending reset for the nerd's feed/hit effect. A newer effect cancels it (issue #29). */
+  private nerdResetTimer?: Phaser.Time.TimerEvent;
 
   private pens: OzempicPen[] = [];
   /** Inactive pens parked for reuse — pens fire frequently, so pooling avoids GC churn. */
@@ -95,6 +99,7 @@ export class BossScene extends Phaser.Scene {
     this.over = false;
     this.paused = false;
     this.pausedAt = 0;
+    this.cancelNerdReset();
     this.time.timeScale = 1;
     for (const pen of this.pens) pen.destroy();
     for (const pen of this.penPool) pen.destroy();
@@ -107,22 +112,26 @@ export class BossScene extends Phaser.Scene {
     this.score = new Score();
     this.score.seed(this.entryScore);
 
-    // Arena: Kew mansion backdrop + lawn
-    this.add.image(240, 70, 'landmarkKewMansion').setDisplaySize(320, 120).setOrigin(0.5, 0.5).setAlpha(0.92);
-    this.add.rectangle(240, 135, 480, 270, COLOURS.tramBody).setOrigin(0.5).setAlpha(0.55); // lawn green
-    this.add.rectangle(240, 40, 480, 36, COLOURS.footpath).setOrigin(0.5); // mansion frontage band
+    // Arena: Kew mansion backdrop + lawn. Geometry follows the active band, so
+    // the title, mansion, HUD and fight all fit 270×480 portrait as well.
+    const { width, height } = getLayout();
+    this.layout = width < height ? BOSS_LAYOUT.portrait : BOSS_LAYOUT.landscape;
+    const L = this.layout;
+    this.add.image(L.mansion.x, L.mansion.y, 'landmarkKewMansion').setDisplaySize(L.mansion.w, L.mansion.h).setOrigin(0.5, 0.5).setAlpha(0.92);
+    this.add.rectangle(width / 2, height / 2, width, height, COLOURS.tramBody).setOrigin(0.5).setAlpha(0.55); // lawn green
+    this.add.rectangle(L.band.x, L.band.y, L.band.w, L.band.h, COLOURS.footpath).setOrigin(0.5); // mansion frontage band
     this.add
-      .text(240, 40, 'KEW — THE NERD', { fontFamily: 'Bungee', fontSize: '14px', color: COLOUR_HEX.textDark })
+      .text(L.title.x, L.title.y, 'KEW — THE NERD', { fontFamily: 'Bungee', fontSize: L.title.size, color: COLOUR_HEX.textDark })
       .setOrigin(0.5);
 
     // The Nerd — one pixel-art sprite; feed/hit/bolt are runtime effects.
-    this.nerd = this.add.image(BOSS.nerd.x, BOSS.nerd.y, BOSS.nerd.texture);
+    this.nerd = this.add.image(L.nerd.x, L.nerd.y, BOSS.nerd.texture);
     this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
     this.nerd.setOrigin(0.5, 0.5);
     this.updateNerdBounds();
 
     // Player car (free movement in the arena)
-    this.player = this.add.sprite(240, 200, 'playerClean').setScale(BOSS.playerScale);
+    this.player = this.add.sprite(L.player.x, L.player.y, 'playerClean').setScale(BOSS.playerScale);
     this.updatePlayerBounds();
 
     this.touch = new TouchControls(this);
@@ -144,7 +153,7 @@ export class BossScene extends Phaser.Scene {
     // HUD
     this.feedBar = this.add.graphics();
     this.statusText = this.add
-      .text(240, 258, '', { fontFamily: 'JetBrains Mono', fontSize: '8px', color: COLOUR_HEX.text })
+      .text(L.hud.x + L.hud.w / 2, L.hud.statusY, '', { fontFamily: 'JetBrains Mono', fontSize: '8px', color: COLOUR_HEX.text })
       .setOrigin(0.5);
 
     // Spawn + ammo-regen loops
@@ -198,8 +207,9 @@ export class BossScene extends Phaser.Scene {
   }
 
   private addPauseButton(): void {
+    const pos = this.layout.pauseButton;
     const btn = this.add
-      .text(16, 14, 'II', {
+      .text(pos.x, pos.y, 'II', {
         fontFamily: 'Bungee',
         fontSize: '12px',
         color: COLOUR_HEX.text,
@@ -209,6 +219,10 @@ export class BossScene extends Phaser.Scene {
       .setPadding(4, 6, 4, 6)
       .setDepth(5000)
       .setInteractive({ useHandCursor: true });
+    // The button overlaps the portrait fire zone. Keep its press out of scene input.
+    btn.on('pointerdown', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      event.stopPropagation();
+    });
     btn.on('pointerover', () => btn.setColor(COLOUR_HEX.cyan));
     btn.on('pointerout', () => btn.setColor(COLOUR_HEX.text));
     btn.on('pointerup', () => this.togglePause());
@@ -217,6 +231,8 @@ export class BossScene extends Phaser.Scene {
   private togglePause(force?: boolean): void {
     if (this.over) return;
     const next = force ?? !this.paused;
+    // Discard shots buffered before pausing or from taps on the pause overlay.
+    this.touch.consumeFire();
     this.paused = next;
     if (next) {
       this.pausedAt = this.time.now;
@@ -268,15 +284,16 @@ export class BossScene extends Phaser.Scene {
 
     // Move player within arena
     const move = this.buildMove();
+    const arena = this.layout.arena;
     this.player.x = Phaser.Math.Clamp(
       this.player.x + move.x * BOSS.playerSpeed * dt,
-      BOSS.arena.x,
-      BOSS.arena.x + BOSS.arena.w,
+      arena.x,
+      arena.x + arena.w,
     );
     this.player.y = Phaser.Math.Clamp(
       this.player.y + move.y * BOSS.playerSpeed * dt,
-      BOSS.arena.y,
-      BOSS.arena.y + BOSS.arena.h,
+      arena.y,
+      arena.y + arena.h,
     );
     this.updatePlayerBounds();
 
@@ -330,13 +347,15 @@ export class BossScene extends Phaser.Scene {
   private spawnFeeder(): void {
     if (this.over) return;
     // Deterministic round-robin spawn points around the arena edges (no RNG).
+    const arena = this.layout.arena;
+    const spawnLowY = arena.y + arena.h - 30;
     const points = [
-      { x: BOSS.arena.x, y: 205 },
-      { x: BOSS.arena.x + BOSS.arena.w, y: 205 },
-      { x: BOSS.arena.x, y: BOSS.arena.y + 20 },
-      { x: BOSS.arena.x + BOSS.arena.w, y: BOSS.arena.y + 20 },
+      { x: arena.x, y: spawnLowY },
+      { x: arena.x + arena.w, y: spawnLowY },
+      { x: arena.x, y: arena.y + 20 },
+      { x: arena.x + arena.w, y: arena.y + 20 },
     ];
-    const p = points[this.feederSpawnIndex % points.length] ?? { x: BOSS.arena.x, y: 205 };
+    const p = points[this.feederSpawnIndex % points.length] ?? { x: arena.x, y: spawnLowY };
     const brand = this.feederBrands[this.feederSpawnIndex % this.feederBrands.length] ?? 'GoorPeach';
     this.feederSpawnIndex += 1;
     const courier = this.spawnArenaCourier(brand, p.x, p.y);
@@ -443,6 +462,7 @@ export class BossScene extends Phaser.Scene {
 
   private enterEscape(): void {
     this.phase = 'escape';
+    this.cancelNerdReset();
     const boltY = this.nerd.y;
     this.tweens.killTweensOf(this.nerd);
     this.nerd.setTexture(BOSS.nerd.textures.idle);
@@ -486,7 +506,7 @@ export class BossScene extends Phaser.Scene {
     // Fraction of the live viewport width, so the car is on screen in portrait too.
     const { width } = getLayout();
     this.tiguan = this.add
-      .sprite(width * BOSS.escape.tiguanStartXFrac, BOSS.escape.tiguanStartY, BOSS.escape.tiguanTexture)
+      .sprite(width * BOSS.escape.tiguanStartXFrac, this.layout.tiguan.startY, BOSS.escape.tiguanTexture)
       .setScale(BOSS.escape.tiguanScale);
     if (this.anims.exists(BOSS.escape.tiguanAnim)) {
       this.tiguan.play(BOSS.escape.tiguanAnim);
@@ -502,7 +522,7 @@ export class BossScene extends Phaser.Scene {
     if (!tiguan) return;
 
     // Drive toward the exit (off the top of the arena)
-    tiguan.y -= BOSS.escape.tiguanSpeed * dt;
+    tiguan.y -= this.layout.tiguan.speed * dt;
     this.updateTiguanBounds();
 
     // Pen hits disable it — use cached tiguan bounds without per-frame matrix math
@@ -534,7 +554,7 @@ export class BossScene extends Phaser.Scene {
     this.nerd.setDisplaySize(BOSS.nerd.w, BOSS.nerd.h);
     this.nerd.setAngle(0);
     this.nerd.setVisible(true);
-    this.nerd.setPosition(BOSS.nerd.x, BOSS.nerd.y);
+    this.nerd.setPosition(this.layout.nerd.x, this.layout.nerd.y);
     this.nerd.clearTint();
     this.updateNerdBounds();
     this.feed = BOSS.feed.secondWind; // second-wind difficulty
@@ -542,8 +562,16 @@ export class BossScene extends Phaser.Scene {
     this.playSfx('tiguanFail', AUDIO_SFX.tiguanFailVolume);
   }
 
+  /** Cancel a pending feed/hit reset so an older effect cannot clear a newer one. */
+  private cancelNerdReset(): void {
+    this.nerdResetTimer?.remove(false);
+    this.nerdResetTimer = undefined;
+  }
+
   private showNerdState(state: 'feed' | 'hit'): void {
     const ms = state === 'feed' ? BOSS.nerd.feedFlashMs : BOSS.nerd.hitFlashMs;
+    // A newer effect owns the reset; cancel the older one first (issue #29).
+    this.cancelNerdReset();
 
     // Keep one idle texture and sell the state with tint, scale and angle. This
     // replaces the old feed/hit/bolt portraits, which did not match the pixel art.
@@ -574,7 +602,8 @@ export class BossScene extends Phaser.Scene {
       });
     }
 
-    this.time.delayedCall(ms, () => {
+    this.nerdResetTimer = this.time.delayedCall(ms, () => {
+      this.nerdResetTimer = undefined;
       if (this.nerd.active && this.phase === 'feeding') {
         this.tweens.killTweensOf(this.nerd);
         this.nerd.clearTint();
@@ -588,11 +617,12 @@ export class BossScene extends Phaser.Scene {
     const g = this.feedBar;
     g.clear();
     // Feed meter frame + fill
+    const hud = this.layout.hud;
     g.lineStyle(1, COLOURS.text, 0.9);
-    g.strokeRect(90, 245, 300, 8);
+    g.strokeRect(hud.x, hud.y, hud.w, 8);
     const pct = Phaser.Math.Clamp(this.feed / 100, 0, 1);
     g.fillStyle(this.phase === 'escape' ? COLOURS.caution : COLOURS.magenta, 1);
-    g.fillRect(91, 246, 298 * pct, 6);
+    g.fillRect(hud.x + 1, hud.y + 1, (hud.w - 2) * pct, 6);
 
     if (this.phase === 'escape') {
       const secs = Math.max(0, Math.ceil((this.escapeEndsAt - this.time.now) / 1000));

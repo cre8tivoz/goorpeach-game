@@ -777,12 +777,9 @@ export const POWERUP = {
 
 export const BOSS = {
   // Player moves freely within the arena (not lane-locked like driving).
-  arena: { x: 40, y: 60, w: 400, h: 175 },
   playerSpeed: 155, // px/s
   playerScale: 0.7,
   nerd: {
-    x: 240,
-    y: 92,
     w: 84,
     h: 78,
     texture: 'bossNerd',
@@ -818,12 +815,54 @@ export const BOSS = {
     tiguanHp: 8, // pen hits to disable
     /** The Tiguan pulls out low on the right lawn and drives up past the player. */
     tiguanStartXFrac: 0.62, // fraction of the viewport width, so it fits both layouts
-    tiguanStartY: 215,
-    /** Slow enough to stay on screen and hittable for the full countdown. */
-    tiguanSpeed: 22, // px/s
     tiguanScale: 0.85,
     tiguanTexture: 'tiguanDriveSheet',
     tiguanAnim: 'tiguanDrive',
     exitY: -50, // off the top = escaped (safety net; the timer ends first)
   },
 } as const;
+
+/**
+ * Boss arena geometry per band (rule 1). BossScene reads one set in create(),
+ * so the title, HUD, mansion, arena, nerd and player all fit the active layout.
+ * Values are scene px in that band's internal resolution.
+ */
+export interface BossLayout {
+  arena: { x: number; y: number; w: number; h: number };
+  nerd: { x: number; y: number };
+  player: { x: number; y: number };
+  title: { x: number; y: number; size: string };
+  band: { x: number; y: number; w: number; h: number };
+  mansion: { x: number; y: number; w: number; h: number };
+  hud: { x: number; y: number; w: number; statusY: number };
+  /** Tiguan pull-out point + climb speed; both tuned so it stays hittable for the full countdown. */
+  tiguan: { startY: number; speed: number };
+  /** Pause button top-left corner, placed clear of the title band. */
+  pauseButton: { x: number; y: number };
+}
+
+export const BOSS_LAYOUT: { landscape: BossLayout; portrait: BossLayout } = {
+  landscape: {
+    arena: { x: 40, y: 60, w: 400, h: 175 },
+    nerd: { x: 240, y: 92 },
+    player: { x: 240, y: 200 },
+    title: { x: 240, y: 40, size: '14px' },
+    band: { x: 240, y: 40, w: 480, h: 36 },
+    mansion: { x: 240, y: 70, w: 320, h: 120 },
+    hud: { x: 90, y: 245, w: 300, statusY: 258 },
+    tiguan: { startY: 215, speed: 22 },
+    pauseButton: { x: 16, y: 14 },
+  },
+  portrait: {
+    arena: { x: 16, y: 150, w: 238, h: 265 },
+    nerd: { x: 135, y: 190 },
+    player: { x: 135, y: 335 },
+    title: { x: 135, y: 40, size: '12px' },
+    band: { x: 135, y: 40, w: 270, h: 30 },
+    mansion: { x: 135, y: 110, w: 250, h: 88 },
+    hud: { x: 30, y: 438, w: 210, statusY: 458 },
+    tiguan: { startY: 400, speed: 33 },
+    // The band runs the full width at y 25–55, so the button sits below it.
+    pauseButton: { x: 220, y: 58 },
+  },
+};
