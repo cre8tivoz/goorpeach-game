@@ -278,6 +278,17 @@ export const SETTINGS_UI = {
   sensitivityStep: 0.1,
   sensitivityMin: 0.5,
   sensitivityMax: 2.0,
+  /**
+   * Row columns as fractions of the game width. Values are right-aligned in
+   * their column so a long label and its value cannot collide in portrait.
+   */
+  columns: {
+    labelXFrac: 0.08,
+    valueRightXFrac: 0.7,
+    minusXFrac: 0.78,
+    plusXFrac: 0.9,
+    switchXFrac: 0.86,
+  },
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -575,6 +586,7 @@ export interface GameLayout {
   hud: {
     titleY: number;
     timerY: number;
+    bannerH: number;
     footerY: number;
     hintY: number;
     livesX: number;
@@ -610,7 +622,7 @@ export const LAYOUT_LANDSCAPE: GameLayout = {
     moveRange: 40,
   },
   tram: { length: 148 },
-  hud: { titleY: 26, timerY: 46, footerY: 265, hintY: 250, livesX: 60, ammoX: 180, scoreX: 320 },
+  hud: { titleY: 26, timerY: 46, bannerH: 44, footerY: 265, hintY: 250, livesX: 60, ammoX: 180, scoreX: 320 },
 };
 
 export const LAYOUT_PORTRAIT: GameLayout = {
@@ -640,7 +652,8 @@ export const LAYOUT_PORTRAIT: GameLayout = {
     moveRange: 36,
   },
   tram: { length: 120 },
-  hud: { titleY: 36, timerY: 58, footerY: 462, hintY: 446, livesX: 42, ammoX: 135, scoreX: 228 },
+  // Taller banner so the title and timer both sit inside it in portrait.
+  hud: { titleY: 30, timerY: 48, bannerH: 52, footerY: 462, hintY: 446, livesX: 42, ammoX: 135, scoreX: 228 },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -649,6 +662,7 @@ export const LAYOUT_PORTRAIT: GameLayout = {
 
 export const PEN = {
   speed: 480, // px/s up the screen
+  fireCooldownMs: 280, // gap between shots in DriveScene
   width: 8,
   height: 16,
   colour: COLOURS.cyan,

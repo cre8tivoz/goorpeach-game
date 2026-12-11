@@ -36,9 +36,9 @@ export class HUD {
     // Top banner backdrop
     this.timerBgGraphics = scene.add.graphics();
     this.timerBgGraphics.fillStyle(COLOURS.textDark, 0.85);
-    this.timerBgGraphics.fillRect(centerX - 90, 8, 180, 44);
+    this.timerBgGraphics.fillRect(centerX - 90, 8, 180, hud.bannerH);
     this.timerBgGraphics.lineStyle(1, COLOURS.cyan, 0.6);
-    this.timerBgGraphics.strokeRect(centerX - 89.5, 8.5, 179, 43);
+    this.timerBgGraphics.strokeRect(centerX - 89.5, 8.5, 179, hud.bannerH - 1);
 
     scene.add
       .text(centerX, hud.titleY, levelName.toUpperCase(), {

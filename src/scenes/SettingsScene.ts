@@ -71,41 +71,41 @@ export class SettingsScene extends Phaser.Scene {
     y: number,
     gap: number,
   ): number {
-    const { width, centerX } = getLayout();
-    const leftX = width * 0.12;
+    const { width } = getLayout();
+    const col = SETTINGS_UI.columns;
     this.add
-      .text(leftX, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
+      .text(width * col.labelXFrac, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
       .setOrigin(0, 0.5);
 
     const value = this.add
-      .text(centerX, y, this.formatPct(this.settings[key]), {
+      .text(width * col.valueRightXFrac, y, this.formatPct(this.settings[key]), {
         fontFamily: FONTS.mono,
         fontSize: '10px',
         color: COLOUR_HEX.cyan,
       })
-      .setOrigin(0.5);
+      .setOrigin(1, 0.5);
     this.valueTexts.set(key, value);
 
-    this.addStepBtn(centerX - 52, y, '-', () => this.bumpVolume(key, -SETTINGS_UI.volumeStep));
-    this.addStepBtn(centerX + 52, y, '+', () => this.bumpVolume(key, SETTINGS_UI.volumeStep));
+    this.addStepBtn(width * col.minusXFrac, y, '-', () => this.bumpVolume(key, -SETTINGS_UI.volumeStep));
+    this.addStepBtn(width * col.plusXFrac, y, '+', () => this.bumpVolume(key, SETTINGS_UI.volumeStep));
 
     return y + gap;
   }
 
   private addToggleRow(label: string, key: 'crtScanlines' | 'reducedMotion', y: number, gap: number): number {
-    const { width, centerX } = getLayout();
-    const leftX = width * 0.12;
+    const { width } = getLayout();
+    const col = SETTINGS_UI.columns;
     this.add
-      .text(leftX, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
+      .text(width * col.labelXFrac, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
       .setOrigin(0, 0.5);
 
     const value = this.add
-      .text(centerX, y, this.settings[key] ? 'ON' : 'OFF', {
+      .text(width * col.valueRightXFrac, y, this.settings[key] ? 'ON' : 'OFF', {
         fontFamily: FONTS.mono,
         fontSize: '10px',
         color: COLOUR_HEX.cyan,
       })
-      .setOrigin(0.5)
+      .setOrigin(1, 0.5)
       .setInteractive({ useHandCursor: true });
     this.valueTexts.set(key, value);
 
@@ -121,44 +121,44 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   private addSensitivityRow(label: string, y: number, gap: number): number {
-    const { width, centerX } = getLayout();
-    const leftX = width * 0.12;
+    const { width } = getLayout();
+    const col = SETTINGS_UI.columns;
     this.add
-      .text(leftX, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
+      .text(width * col.labelXFrac, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
       .setOrigin(0, 0.5);
 
     const value = this.add
-      .text(centerX, y, `${this.settings.touchSteerSensitivity.toFixed(1)}x`, {
+      .text(width * col.valueRightXFrac, y, `${this.settings.touchSteerSensitivity.toFixed(1)}x`, {
         fontFamily: FONTS.mono,
         fontSize: '10px',
         color: COLOUR_HEX.cyan,
       })
-      .setOrigin(0.5);
+      .setOrigin(1, 0.5);
     this.valueTexts.set('touchSteerSensitivity', value);
 
-    this.addStepBtn(centerX - 52, y, '-', () => this.stepSensitivity(-SETTINGS_UI.sensitivityStep));
-    this.addStepBtn(centerX + 52, y, '+', () => this.stepSensitivity(SETTINGS_UI.sensitivityStep));
+    this.addStepBtn(width * col.minusXFrac, y, '-', () => this.stepSensitivity(-SETTINGS_UI.sensitivityStep));
+    this.addStepBtn(width * col.plusXFrac, y, '+', () => this.stepSensitivity(SETTINGS_UI.sensitivityStep));
 
     return y + gap;
   }
 
   private addModeRow(label: string, y: number, gap: number): number {
-    const { width, centerX } = getLayout();
-    const leftX = width * 0.12;
+    const { width } = getLayout();
+    const col = SETTINGS_UI.columns;
     this.add
-      .text(leftX, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
+      .text(width * col.labelXFrac, y, label, { fontFamily: FONTS.mono, fontSize: '9px', color: COLOUR_HEX.text })
       .setOrigin(0, 0.5);
 
     const value = this.add
-      .text(centerX - 30, y, this.settings.touchInputMode.toUpperCase(), {
+      .text(width * col.valueRightXFrac, y, this.settings.touchInputMode.toUpperCase(), {
         fontFamily: FONTS.mono,
         fontSize: '10px',
         color: COLOUR_HEX.cyan,
       })
-      .setOrigin(0.5);
+      .setOrigin(1, 0.5);
     this.valueTexts.set('touchInputMode', value);
 
-    this.addStepBtn(centerX + 48, y, 'SWITCH', () => this.toggleMode());
+    this.addStepBtn(width * col.switchXFrac, y, 'SWITCH', () => this.toggleMode());
 
     return y + gap;
   }

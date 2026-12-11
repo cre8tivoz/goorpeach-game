@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS, AUDIO_SFX } from '../config';
+import { SCENES, COLOURS, COLOUR_HEX, TRAM, TRAM_WARN, HAPTICS, EXHAUST, POWERUP, COURIER, MESSAGES, LANDMARKS, AUDIO_SFX, PEN } from '../config';
 import { getLayout } from '../systems/Layout';
 import { LEVELS } from '../data/levels';
 import { PlayerCar } from '../entities/PlayerCar';
@@ -56,7 +56,7 @@ export class DriveScene extends Phaser.Scene {
   private score = new Score();
 
   private lastFireTime = 0;
-  private readonly fireCooldown = 280;
+  private readonly fireCooldown = PEN.fireCooldownMs;
 
   // Keyboard (optional — mobile uses touch only)
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -463,7 +463,7 @@ export class DriveScene extends Phaser.Scene {
 
   private firePen(): void {
     const x = this.player.sprite.x;
-    const y = this.player.sprite.y - 30;
+    const y = this.player.sprite.y - PEN.muzzleOffsetY;
     const pen = this.penPool.pop();
     if (pen) pen.spawn(x, y);
     this.pens.push(pen ?? new OzempicPen(this, x, y));

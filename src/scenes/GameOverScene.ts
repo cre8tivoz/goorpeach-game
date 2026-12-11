@@ -51,15 +51,18 @@ export class GameOverScene extends Phaser.Scene {
       .text(centerX, height * 0.2, 'GAME OVER', { fontFamily: 'Bungee', fontSize: '32px', color: COLOUR_HEX.hazard })
       .setOrigin(0.5);
 
-    // Death cause badge container
+    // Death cause badge container — the text is centred on the badge so a
+    // two-line message cannot spill over its bottom border.
+    const msgTop = height * 0.33;
+    const msgH = 42;
     const msgG = this.add.graphics();
     msgG.fillStyle(COLOURS.textDark, 0.85);
-    msgG.fillRect(centerX - cardW / 2 + 16, height * 0.33, cardW - 32, 42);
+    msgG.fillRect(centerX - cardW / 2 + 16, msgTop, cardW - 32, msgH);
     msgG.lineStyle(1, COLOURS.caution, 0.5);
-    msgG.strokeRect(centerX - cardW / 2 + 16.5, height * 0.33 + 0.5, cardW - 33, 41);
+    msgG.strokeRect(centerX - cardW / 2 + 16.5, msgTop + 0.5, cardW - 33, msgH - 1);
 
     this.add
-      .text(centerX, height * 0.4, this.params.message, {
+      .text(centerX, msgTop + msgH / 2, this.params.message, {
         fontFamily: 'JetBrains Mono',
         fontSize: '9px',
         color: COLOUR_HEX.text,
