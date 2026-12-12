@@ -235,7 +235,7 @@ export const SCORING = {
   },
   levelClearBonus: 1000,
   survivalBonusPerSecond: 10, // time left on the clock at level end
-  bossDefeatBonus: 5000,
+  bossDefeatBonus: 2000,
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -812,16 +812,16 @@ export const BOSS = {
     boltTiltMs: 120,
   },
   feed: {
-    start: 30, // initial feed meter %
+    start: 50, // initial feed meter % — a long tug-of-war, not a two-second burst
     winAt: 0, // drain to here to beat the boss
     phase2At: 100, // reaching here triggers the Tiguan escape
-    passiveRisePerSec: 2.5, // creeps up — tuned player-favouring after playtest
-    penDrain: 10, // % dropped per pen that hits the nerd
+    passiveRisePerSec: 2.5, // creeps up, so the player cannot stall forever
+    penDrain: 2.5, // % dropped per pen that hits the nerd
     deliveryRise: 12, // % gained when a courier reaches the nerd
     secondWind: 45, // meter reset after surviving an escape (still tense)
   },
-  ammo: { start: 9, max: 12, regenMs: 500 }, // ammo regenerates in the arena
-  feeder: { intervalMs: 2100, speed: 68, scale: 0.5, deliverDist: 30 },
+  ammo: { start: 9, max: 12, regenMs: 600 }, // ammo regenerates in the arena
+  feeder: { intervalMs: 1500, speed: 68, scale: 0.5, deliverDist: 30 },
   fireCooldown: 260,
   escape: {
     /** Phase window; the car crosses the lawn in about this time. */
