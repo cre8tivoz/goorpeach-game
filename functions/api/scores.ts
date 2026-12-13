@@ -67,7 +67,7 @@ const json = (body: unknown, status = 200): Response =>
 /** Reject cross-site, same-site, and cross-origin POSTs — /api/scores is same-origin. */
 function isSameOriginPost(request: Request): boolean {
   const secFetchSite = request.headers.get('sec-fetch-site')?.trim().toLowerCase();
-  if (secFetchSite && secFetchSite !== 'same-origin') return false;
+  if (secFetchSite !== undefined && secFetchSite !== 'same-origin') return false;
 
   let requestOrigin: string;
   try {

@@ -22,14 +22,17 @@ const timeoutSignal = (): AbortSignal | undefined =>
 
 function assertSameOriginApiPath(apiPath: string): string {
   const trimmed = apiPath.trim();
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !/[\r\n\0]/.test(trimmed)) {
+  if (!trimmed || /[\r\n\0]/.test(trimmed)) {
+    throw new Error(`Scoreboard apiPath must be same-origin: ${apiPath}`);
+  }
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
     return trimmed;
   }
   if (typeof window !== 'undefined' && window.location?.origin) {
     try {
       const parsed = new URL(trimmed, window.location.origin);
-      if (parsed.origin === window.location.origin) {
-        return `${parsed.pathname}${parsed.search}`;
+      if (parsed.origin === window.location.origin && !/[\r\n\0]/.test(parsed.href)) {
+        return parsed.href;
       }
     } catch {
       // Fall through to error below.
