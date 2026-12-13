@@ -20,16 +20,54 @@ const timeoutSignal = (): AbortSignal | undefined =>
     ? AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     : undefined;
 
+function assertSameOriginApiPath(apiPath: string): string {
+  const trimmed = apiPath.trim();
+  if (!trimmed || /[\r\n\0]/.test(trimmed)) {
+    throw new Error(`Scoreboard apiPath must be same-origin: ${apiPath}`);
+  }
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+    return trimmed;
+  }
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    try {
+      const parsed = new URL(trimmed, window.location.origin);
+      if (parsed.origin === window.location.origin && !/[\r\n\0]/.test(parsed.href)) {
+        return parsed.href;
+      }
+    } catch {
+      // Fall through to error below.
+    }
+  }
+  throw new Error(`Scoreboard apiPath must be same-origin: ${apiPath}`);
+}
+
+async function parseJsonRecord(res: Response, context: string): Promise<Record<string, unknown>> {
+  const data: unknown = await res.json();
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error(`${context} → bad shape`);
+  }
+  return data as Record<string, unknown>;
+}
+
 export class Scoreboard {
-  constructor(private readonly apiPath: string = LEADERBOARD.apiPath) {}
+  private readonly apiPath: string;
+
+  constructor(apiPath: string = LEADERBOARD.apiPath) {
+    this.apiPath = assertSameOriginApiPath(apiPath);
+  }
 
   /** Top-N global scores. Falls back to the local cache on failure. */
   async getTop(): Promise<ScoreEntry[]> {
     try {
-      const res = await fetch(this.apiPath, { method: 'GET', signal: timeoutSignal() });
+      const res = await fetch(this.apiPath, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: timeoutSignal(),
+      });
       if (!res.ok) throw new Error(`GET ${this.apiPath} → ${res.status}`);
-      const data = (await res.json()) as { top?: unknown };
-      if (!Array.isArray(data?.top)) throw new Error(`GET ${this.apiPath} → bad shape`);
+      const data = await parseJsonRecord(res, `GET ${this.apiPath}`);
+      if (!Array.isArray(data.top)) throw new Error(`GET ${this.apiPath} → bad shape`);
       const top = Persistence.sanitiseScores(data.top);
       Persistence.saveLocalScores(top); // keep the offline mirror warm
       return top;
@@ -44,17 +82,34 @@ export class Scoreboard {
    * still sees a result.
    */
   async submit(entry: NewScore): Promise<SubmitResult> {
-    const normalised: NewScore = { ...entry, initials: entry.initials.toUpperCase() };
+    if (!entry || typeof entry !== 'object') {
+      return { rank: 0, top: Persistence.getLocalScores() };
+    }
+    const normalised = Persistence.sanitiseNewScore({
+      initials: typeof entry.initials === 'string' ? entry.initials.trim().toUpperCase() : '',
+      score: entry.score,
+      levelReached: entry.levelReached,
+    });
+    if (!normalised) {
+      return { rank: 0, top: Persistence.getLocalScores() };
+    }
+
     try {
       const res = await fetch(this.apiPath, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(normalised),
         signal: timeoutSignal(),
       });
       if (!res.ok) throw new Error(`POST ${this.apiPath} → ${res.status}`);
-      const data = (await res.json()) as Partial<SubmitResult>;
-      if (typeof data?.rank !== 'number' || !Number.isInteger(data.rank) || data.rank < 1 || !Array.isArray(data.top)) {
+      const data = await parseJsonRecord(res, `POST ${this.apiPath}`);
+      if (
+        typeof data.rank !== 'number' ||
+        !Number.isInteger(data.rank) ||
+        data.rank < 1 ||
+        !Array.isArray(data.top)
+      ) {
         throw new Error(`POST ${this.apiPath} → bad shape`);
       }
       const top = Persistence.sanitiseScores(data.top);
@@ -67,6 +122,7 @@ export class Scoreboard {
 
   /** Does this score make the visible board? Used to gate initials entry. */
   static qualifies(score: number, board: ScoreEntry[]): boolean {
+    if (!Number.isInteger(score) || score < 0 || score > LEADERBOARD.maxScore) return false;
     if (board.length < LEADERBOARD.topN) return true;
     const lowest = board[board.length - 1];
     return lowest === undefined || score > lowest.score;
@@ -74,13 +130,17 @@ export class Scoreboard {
 
   /** Offline insert into the local cache; returns a local rank + board. */
   private static submitLocal(entry: NewScore): SubmitResult {
+    const valid = Persistence.sanitiseNewScore(entry);
     const board = Persistence.getLocalScores();
-    const row: ScoreEntry = { ...entry, createdAt: Date.now() };
+    if (!valid) {
+      return { rank: 0, top: board };
+    }
+    const row: ScoreEntry = { ...valid, createdAt: Date.now() };
     const next = Persistence.sanitiseScores(
       [...board, row].sort((a, b) => b.score - a.score || a.createdAt - b.createdAt),
     );
     Persistence.saveLocalScores(next);
-    const rank = board.filter((e) => e.score > entry.score).length + 1;
+    const rank = board.filter((e) => e.score > valid.score).length + 1;
     return { rank, top: next };
   }
 }
