@@ -1,31 +1,49 @@
 import { LEADERBOARD, SETTINGS, SETTINGS_UI, STORAGE_KEYS } from '../config';
-import type { GameSettings, ScoreEntry } from '../types';
+import type { GameSettings, NewScore, ScoreEntry } from '../types';
 
 const INITIALS_RE = /^[A-Z]{3}$/;
 
-/** Drop anything that does not look like a real leaderboard row. */
-function sanitiseScoreEntry(value: unknown): ScoreEntry | null {
-  if (!value || typeof value !== 'object') return null;
-  const row = value as Partial<ScoreEntry>;
-  const initials = typeof row.initials === 'string' ? row.initials.toUpperCase() : '';
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Validate and normalise a submitted score payload (mirrors server bounds). */
+function sanitiseNewScoreInput(value: unknown): NewScore | null {
+  if (!isPlainRecord(value)) return null;
+  const initials = typeof value.initials === 'string' ? value.initials.trim().toUpperCase() : '';
   if (!INITIALS_RE.test(initials)) return null;
-  if (typeof row.score !== 'number' || !Number.isInteger(row.score) || row.score < 0 || row.score > LEADERBOARD.maxScore) {
-    return null;
-  }
   if (
-    typeof row.levelReached !== 'number' ||
-    !Number.isInteger(row.levelReached) ||
-    row.levelReached < LEADERBOARD.minLevel ||
-    row.levelReached > LEADERBOARD.maxLevel
+    typeof value.score !== 'number' ||
+    !Number.isInteger(value.score) ||
+    value.score < 0 ||
+    value.score > LEADERBOARD.maxScore
   ) {
     return null;
   }
-  if (typeof row.createdAt !== 'number' || !Number.isFinite(row.createdAt)) return null;
+  if (
+    typeof value.levelReached !== 'number' ||
+    !Number.isInteger(value.levelReached) ||
+    value.levelReached < LEADERBOARD.minLevel ||
+    value.levelReached > LEADERBOARD.maxLevel
+  ) {
+    return null;
+  }
   return {
     initials,
-    score: row.score,
-    levelReached: row.levelReached,
-    createdAt: row.createdAt,
+    score: value.score,
+    levelReached: value.levelReached,
+  };
+}
+
+/** Drop anything that does not look like a real leaderboard row. */
+function sanitiseScoreEntry(value: unknown): ScoreEntry | null {
+  const base = sanitiseNewScoreInput(value);
+  if (!base || !isPlainRecord(value)) return null;
+  const createdAt = value.createdAt;
+  if (typeof createdAt !== 'number' || !Number.isFinite(createdAt) || createdAt < 0) return null;
+  return {
+    ...base,
+    createdAt,
   };
 }
 
@@ -79,6 +97,11 @@ export class Persistence {
       .slice(0, LEADERBOARD.topN);
   }
 
+  /** Validate and normalise a client score submission before API or local persistence. */
+  static sanitiseNewScore(value: unknown): NewScore | null {
+    return sanitiseNewScoreInput(value);
+  }
+
   /** Highest level the player has unlocked (1-based). Defaults to level 1. */
   static getHighestUnlocked(): number {
     const stored = Persistence.read<unknown>(STORAGE_KEYS.highestUnlockedLevel, 1);
@@ -105,7 +128,7 @@ export class Persistence {
       touchSteerSensitivity: SETTINGS.touchSteerSensitivity,
       touchInputMode: SETTINGS.touchInputMode,
     };
-    const stored = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const stored: Record<string, unknown> = isPlainRecord(raw) ? raw : {};
     // Field-by-field so a corrupt or edited value falls back instead of crashing a scene.
     const num = (v: unknown, min: number, max: number, d: number): number =>
       typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, min), max) : d;

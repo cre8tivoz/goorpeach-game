@@ -46,30 +46,51 @@ const toEntry = (r: ScoreRow): ScoreEntry => ({
   createdAt: r.created_at,
 });
 
+const API_SECURITY_HEADERS = {
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+  Allow: 'GET, POST, OPTIONS',
+} as const;
+
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      Allow: 'GET, POST, OPTIONS',
+      ...API_SECURITY_HEADERS,
     },
   });
 
-/** Reject cross-site POSTs — /api/scores is same-origin with the static site. */
+/** Reject cross-site, same-site, and cross-origin POSTs — /api/scores is same-origin. */
 function isSameOriginPost(request: Request): boolean {
   const secFetchSite = request.headers.get('sec-fetch-site')?.trim().toLowerCase();
-  if (secFetchSite === 'cross-site') return false;
+  if (secFetchSite && secFetchSite !== 'same-origin') return false;
 
-  const origin = request.headers.get('origin');
-  if (origin === null) return true;
-
+  let requestOrigin: string;
   try {
-    return origin === new URL(request.url).origin;
+    requestOrigin = new URL(request.url).origin;
   } catch {
     return false;
   }
+
+  const origin = request.headers.get('origin');
+  if (origin !== null) {
+    return origin === requestOrigin;
+  }
+
+  const referer = request.headers.get('referer');
+  if (referer !== null) {
+    try {
+      return new URL(referer).origin === requestOrigin;
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 /**
@@ -138,11 +159,7 @@ async function topScores(db: D1Database): Promise<ScoreEntry[]> {
 export const onRequestOptions: PagesFunction = async () =>
   new Response(null, {
     status: 204,
-    headers: {
-      Allow: 'GET, POST, OPTIONS',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-    },
+    headers: API_SECURITY_HEADERS,
   });
 
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
@@ -167,8 +184,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const contentLength = request.headers.get('content-length');
   if (contentLength !== null) {
-    const len = Number(contentLength);
-    if (!Number.isFinite(len) || len < 0 || len > MAX_BODY_BYTES) {
+    const trimmed = contentLength.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return json({ error: 'invalid content-length' }, 400);
+    }
+    const len = Number(trimmed);
+    if (!Number.isSafeInteger(len) || len > MAX_BODY_BYTES) {
       return json({ error: 'payload too large' }, 413);
     }
   }
